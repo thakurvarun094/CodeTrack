@@ -1,0 +1,898 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T16:25:38Z",
+  "title": "Design System: CodeTrack",
+  "extensions": {
+    "colorMeta": {
+      "light-action": {
+        "role": "primary",
+        "displayName": "Light Primary Action",
+        "tonalRamp": [
+          "oklch(15% 0.0309 137.50)",
+          "oklch(27% 0.0309 137.50)",
+          "oklch(38% 0.0309 137.50)",
+          "oklch(49% 0.0309 137.50)",
+          "oklch(61% 0.0309 137.50)",
+          "oklch(72% 0.0309 137.50)",
+          "oklch(84% 0.0309 137.50)",
+          "oklch(95% 0.0309 137.50)"
+        ]
+      },
+      "light-action-hover": {
+        "role": "primary",
+        "displayName": "Light Primary Action Hover",
+        "tonalRamp": [
+          "oklch(15% 0.0467 132.64)",
+          "oklch(27% 0.0467 132.64)",
+          "oklch(38% 0.0467 132.64)",
+          "oklch(49% 0.0467 132.64)",
+          "oklch(61% 0.0467 132.64)",
+          "oklch(72% 0.0467 132.64)",
+          "oklch(84% 0.0467 132.64)",
+          "oklch(95% 0.0467 132.64)"
+        ]
+      },
+      "light-action-ink": {
+        "role": "primary",
+        "displayName": "Light Primary Action Text",
+        "tonalRamp": [
+          "oklch(15% 0.0174 117.28)",
+          "oklch(27% 0.0174 117.28)",
+          "oklch(38% 0.0174 117.28)",
+          "oklch(49% 0.0174 117.28)",
+          "oklch(61% 0.0174 117.28)",
+          "oklch(72% 0.0174 117.28)",
+          "oklch(84% 0.0174 117.28)",
+          "oklch(95% 0.0174 117.28)"
+        ]
+      },
+      "light-accent": {
+        "role": "primary",
+        "displayName": "Light Accent",
+        "tonalRamp": [
+          "oklch(15% 0.0991 134.73)",
+          "oklch(27% 0.0991 134.73)",
+          "oklch(38% 0.0991 134.73)",
+          "oklch(49% 0.0991 134.73)",
+          "oklch(61% 0.0991 134.73)",
+          "oklch(72% 0.0991 134.73)",
+          "oklch(84% 0.0991 134.73)",
+          "oklch(95% 0.0991 134.73)"
+        ]
+      },
+      "light-focus": {
+        "role": "primary",
+        "displayName": "Light Keyboard Focus",
+        "tonalRamp": [
+          "oklch(15% 0.1217 134.22)",
+          "oklch(27% 0.1217 134.22)",
+          "oklch(38% 0.1217 134.22)",
+          "oklch(49% 0.1217 134.22)",
+          "oklch(61% 0.1217 134.22)",
+          "oklch(72% 0.1217 134.22)",
+          "oklch(84% 0.1217 134.22)",
+          "oklch(95% 0.1217 134.22)"
+        ]
+      },
+      "light-good": {
+        "role": "secondary",
+        "displayName": "Light Positive Text",
+        "tonalRamp": [
+          "oklch(15% 0.1006 136.94)",
+          "oklch(27% 0.1006 136.94)",
+          "oklch(38% 0.1006 136.94)",
+          "oklch(49% 0.1006 136.94)",
+          "oklch(61% 0.1006 136.94)",
+          "oklch(72% 0.1006 136.94)",
+          "oklch(84% 0.1006 136.94)",
+          "oklch(95% 0.1006 136.94)"
+        ]
+      },
+      "light-good-bg": {
+        "role": "secondary",
+        "displayName": "Light Positive Fill",
+        "tonalRamp": [
+          "oklch(15% 0.0249 124.26)",
+          "oklch(27% 0.0249 124.26)",
+          "oklch(38% 0.0249 124.26)",
+          "oklch(49% 0.0249 124.26)",
+          "oklch(61% 0.0249 124.26)",
+          "oklch(72% 0.0249 124.26)",
+          "oklch(84% 0.0249 124.26)",
+          "oklch(95% 0.0249 124.26)"
+        ]
+      },
+      "light-warn": {
+        "role": "secondary",
+        "displayName": "Light Caution Text",
+        "tonalRamp": [
+          "oklch(15% 0.0971 79.21)",
+          "oklch(27% 0.0971 79.21)",
+          "oklch(38% 0.0971 79.21)",
+          "oklch(49% 0.0971 79.21)",
+          "oklch(61% 0.0971 79.21)",
+          "oklch(72% 0.0971 79.21)",
+          "oklch(84% 0.0971 79.21)",
+          "oklch(95% 0.0971 79.21)"
+        ]
+      },
+      "light-warn-bg": {
+        "role": "secondary",
+        "displayName": "Light Caution Fill",
+        "tonalRamp": [
+          "oklch(15% 0.0293 87.54)",
+          "oklch(27% 0.0293 87.54)",
+          "oklch(38% 0.0293 87.54)",
+          "oklch(49% 0.0293 87.54)",
+          "oklch(61% 0.0293 87.54)",
+          "oklch(72% 0.0293 87.54)",
+          "oklch(84% 0.0293 87.54)",
+          "oklch(95% 0.0293 87.54)"
+        ]
+      },
+      "light-error": {
+        "role": "secondary",
+        "displayName": "Light Error Text",
+        "tonalRamp": [
+          "oklch(15% 0.1482 26.16)",
+          "oklch(27% 0.1482 26.16)",
+          "oklch(38% 0.1482 26.16)",
+          "oklch(49% 0.1482 26.16)",
+          "oklch(61% 0.1482 26.16)",
+          "oklch(72% 0.1482 26.16)",
+          "oklch(84% 0.1482 26.16)",
+          "oklch(95% 0.1482 26.16)"
+        ]
+      },
+      "light-error-bg": {
+        "role": "secondary",
+        "displayName": "Light Error Fill",
+        "tonalRamp": [
+          "oklch(15% 0.0190 29.55)",
+          "oklch(27% 0.0190 29.55)",
+          "oklch(38% 0.0190 29.55)",
+          "oklch(49% 0.0190 29.55)",
+          "oklch(61% 0.0190 29.55)",
+          "oklch(72% 0.0190 29.55)",
+          "oklch(84% 0.0190 29.55)",
+          "oklch(95% 0.0190 29.55)"
+        ]
+      },
+      "light-page": {
+        "role": "neutral",
+        "displayName": "Light Page",
+        "tonalRamp": [
+          "oklch(15% 0.0080 114.22)",
+          "oklch(27% 0.0080 114.22)",
+          "oklch(38% 0.0080 114.22)",
+          "oklch(49% 0.0080 114.22)",
+          "oklch(61% 0.0080 114.22)",
+          "oklch(72% 0.0080 114.22)",
+          "oklch(84% 0.0080 114.22)",
+          "oklch(95% 0.0080 114.22)"
+        ]
+      },
+      "light-surface": {
+        "role": "neutral",
+        "displayName": "Light Surface",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.00)",
+          "oklch(27% 0.0000 0.00)",
+          "oklch(38% 0.0000 0.00)",
+          "oklch(49% 0.0000 0.00)",
+          "oklch(61% 0.0000 0.00)",
+          "oklch(72% 0.0000 0.00)",
+          "oklch(84% 0.0000 0.00)",
+          "oklch(95% 0.0000 0.00)"
+        ]
+      },
+      "light-subtle": {
+        "role": "neutral",
+        "displayName": "Light Subtle Fill",
+        "tonalRamp": [
+          "oklch(15% 0.0108 118.03)",
+          "oklch(27% 0.0108 118.03)",
+          "oklch(38% 0.0108 118.03)",
+          "oklch(49% 0.0108 118.03)",
+          "oklch(61% 0.0108 118.03)",
+          "oklch(72% 0.0108 118.03)",
+          "oklch(84% 0.0108 118.03)",
+          "oklch(95% 0.0108 118.03)"
+        ]
+      },
+      "light-ink": {
+        "role": "neutral",
+        "displayName": "Light Foreground",
+        "tonalRamp": [
+          "oklch(15% 0.0176 137.91)",
+          "oklch(27% 0.0176 137.91)",
+          "oklch(38% 0.0176 137.91)",
+          "oklch(49% 0.0176 137.91)",
+          "oklch(61% 0.0176 137.91)",
+          "oklch(72% 0.0176 137.91)",
+          "oklch(84% 0.0176 137.91)",
+          "oklch(95% 0.0176 137.91)"
+        ]
+      },
+      "light-muted": {
+        "role": "neutral",
+        "displayName": "Light Secondary Text",
+        "tonalRamp": [
+          "oklch(15% 0.0252 136.69)",
+          "oklch(27% 0.0252 136.69)",
+          "oklch(38% 0.0252 136.69)",
+          "oklch(49% 0.0252 136.69)",
+          "oklch(61% 0.0252 136.69)",
+          "oklch(72% 0.0252 136.69)",
+          "oklch(84% 0.0252 136.69)",
+          "oklch(95% 0.0252 136.69)"
+        ]
+      },
+      "light-line": {
+        "role": "neutral",
+        "displayName": "Light Rule and Border",
+        "tonalRamp": [
+          "oklch(15% 0.0182 123.99)",
+          "oklch(27% 0.0182 123.99)",
+          "oklch(38% 0.0182 123.99)",
+          "oklch(49% 0.0182 123.99)",
+          "oklch(61% 0.0182 123.99)",
+          "oklch(72% 0.0182 123.99)",
+          "oklch(84% 0.0182 123.99)",
+          "oklch(95% 0.0182 123.99)"
+        ]
+      },
+      "light-heat-0": {
+        "role": "tertiary",
+        "displayName": "Light Activity Level 0",
+        "tonalRamp": [
+          "#e9eee2",
+          "#cfdfba",
+          "#abc686",
+          "#78a257",
+          "#426d32"
+        ]
+      },
+      "light-heat-1": {
+        "role": "tertiary",
+        "displayName": "Light Activity Level 1",
+        "tonalRamp": [
+          "#e9eee2",
+          "#cfdfba",
+          "#abc686",
+          "#78a257",
+          "#426d32"
+        ]
+      },
+      "light-heat-2": {
+        "role": "tertiary",
+        "displayName": "Light Activity Level 2",
+        "tonalRamp": [
+          "#e9eee2",
+          "#cfdfba",
+          "#abc686",
+          "#78a257",
+          "#426d32"
+        ]
+      },
+      "light-heat-3": {
+        "role": "tertiary",
+        "displayName": "Light Activity Level 3",
+        "tonalRamp": [
+          "#e9eee2",
+          "#cfdfba",
+          "#abc686",
+          "#78a257",
+          "#426d32"
+        ]
+      },
+      "light-heat-4": {
+        "role": "tertiary",
+        "displayName": "Light Activity Level 4",
+        "tonalRamp": [
+          "#e9eee2",
+          "#cfdfba",
+          "#abc686",
+          "#78a257",
+          "#426d32"
+        ]
+      },
+      "dark-action": {
+        "role": "primary",
+        "displayName": "Dark Primary Action",
+        "tonalRamp": [
+          "oklch(15% 0.1613 124.71)",
+          "oklch(27% 0.1613 124.71)",
+          "oklch(38% 0.1613 124.71)",
+          "oklch(49% 0.1613 124.71)",
+          "oklch(61% 0.1613 124.71)",
+          "oklch(72% 0.1613 124.71)",
+          "oklch(84% 0.1613 124.71)",
+          "oklch(95% 0.1613 124.71)"
+        ]
+      },
+      "dark-action-hover": {
+        "role": "primary",
+        "displayName": "Dark Primary Action Hover",
+        "tonalRamp": [
+          "oklch(15% 0.1275 124.51)",
+          "oklch(27% 0.1275 124.51)",
+          "oklch(38% 0.1275 124.51)",
+          "oklch(49% 0.1275 124.51)",
+          "oklch(61% 0.1275 124.51)",
+          "oklch(72% 0.1275 124.51)",
+          "oklch(84% 0.1275 124.51)",
+          "oklch(95% 0.1275 124.51)"
+        ]
+      },
+      "dark-action-ink": {
+        "role": "primary",
+        "displayName": "Dark Primary Action Text",
+        "tonalRamp": [
+          "oklch(15% 0.0303 133.41)",
+          "oklch(27% 0.0303 133.41)",
+          "oklch(38% 0.0303 133.41)",
+          "oklch(49% 0.0303 133.41)",
+          "oklch(61% 0.0303 133.41)",
+          "oklch(72% 0.0303 133.41)",
+          "oklch(84% 0.0303 133.41)",
+          "oklch(95% 0.0303 133.41)"
+        ]
+      },
+      "dark-accent": {
+        "role": "primary",
+        "displayName": "Dark Accent",
+        "tonalRamp": [
+          "oklch(15% 0.1547 128.45)",
+          "oklch(27% 0.1547 128.45)",
+          "oklch(38% 0.1547 128.45)",
+          "oklch(49% 0.1547 128.45)",
+          "oklch(61% 0.1547 128.45)",
+          "oklch(72% 0.1547 128.45)",
+          "oklch(84% 0.1547 128.45)",
+          "oklch(95% 0.1547 128.45)"
+        ]
+      },
+      "dark-focus": {
+        "role": "primary",
+        "displayName": "Dark Keyboard Focus",
+        "tonalRamp": [
+          "oklch(15% 0.1613 124.71)",
+          "oklch(27% 0.1613 124.71)",
+          "oklch(38% 0.1613 124.71)",
+          "oklch(49% 0.1613 124.71)",
+          "oklch(61% 0.1613 124.71)",
+          "oklch(72% 0.1613 124.71)",
+          "oklch(84% 0.1613 124.71)",
+          "oklch(95% 0.1613 124.71)"
+        ]
+      },
+      "dark-good": {
+        "role": "secondary",
+        "displayName": "Dark Positive Text",
+        "tonalRamp": [
+          "oklch(15% 0.1327 129.95)",
+          "oklch(27% 0.1327 129.95)",
+          "oklch(38% 0.1327 129.95)",
+          "oklch(49% 0.1327 129.95)",
+          "oklch(61% 0.1327 129.95)",
+          "oklch(72% 0.1327 129.95)",
+          "oklch(84% 0.1327 129.95)",
+          "oklch(95% 0.1327 129.95)"
+        ]
+      },
+      "dark-good-bg": {
+        "role": "secondary",
+        "displayName": "Dark Positive Fill",
+        "tonalRamp": [
+          "oklch(15% 0.0502 137.58)",
+          "oklch(27% 0.0502 137.58)",
+          "oklch(38% 0.0502 137.58)",
+          "oklch(49% 0.0502 137.58)",
+          "oklch(61% 0.0502 137.58)",
+          "oklch(72% 0.0502 137.58)",
+          "oklch(84% 0.0502 137.58)",
+          "oklch(95% 0.0502 137.58)"
+        ]
+      },
+      "dark-warn": {
+        "role": "secondary",
+        "displayName": "Dark Caution Text",
+        "tonalRamp": [
+          "oklch(15% 0.1038 83.80)",
+          "oklch(27% 0.1038 83.80)",
+          "oklch(38% 0.1038 83.80)",
+          "oklch(49% 0.1038 83.80)",
+          "oklch(61% 0.1038 83.80)",
+          "oklch(72% 0.1038 83.80)",
+          "oklch(84% 0.1038 83.80)",
+          "oklch(95% 0.1038 83.80)"
+        ]
+      },
+      "dark-warn-bg": {
+        "role": "secondary",
+        "displayName": "Dark Caution Fill",
+        "tonalRamp": [
+          "oklch(15% 0.0336 85.23)",
+          "oklch(27% 0.0336 85.23)",
+          "oklch(38% 0.0336 85.23)",
+          "oklch(49% 0.0336 85.23)",
+          "oklch(61% 0.0336 85.23)",
+          "oklch(72% 0.0336 85.23)",
+          "oklch(84% 0.0336 85.23)",
+          "oklch(95% 0.0336 85.23)"
+        ]
+      },
+      "dark-error": {
+        "role": "secondary",
+        "displayName": "Dark Error Text",
+        "tonalRamp": [
+          "oklch(15% 0.1016 25.42)",
+          "oklch(27% 0.1016 25.42)",
+          "oklch(38% 0.1016 25.42)",
+          "oklch(49% 0.1016 25.42)",
+          "oklch(61% 0.1016 25.42)",
+          "oklch(72% 0.1016 25.42)",
+          "oklch(84% 0.1016 25.42)",
+          "oklch(95% 0.1016 25.42)"
+        ]
+      },
+      "dark-error-bg": {
+        "role": "secondary",
+        "displayName": "Dark Error Fill",
+        "tonalRamp": [
+          "oklch(15% 0.0408 24.25)",
+          "oklch(27% 0.0408 24.25)",
+          "oklch(38% 0.0408 24.25)",
+          "oklch(49% 0.0408 24.25)",
+          "oklch(61% 0.0408 24.25)",
+          "oklch(72% 0.0408 24.25)",
+          "oklch(84% 0.0408 24.25)",
+          "oklch(95% 0.0408 24.25)"
+        ]
+      },
+      "dark-page": {
+        "role": "neutral",
+        "displayName": "Dark Page",
+        "tonalRamp": [
+          "oklch(15% 0.0161 141.12)",
+          "oklch(27% 0.0161 141.12)",
+          "oklch(38% 0.0161 141.12)",
+          "oklch(49% 0.0161 141.12)",
+          "oklch(61% 0.0161 141.12)",
+          "oklch(72% 0.0161 141.12)",
+          "oklch(84% 0.0161 141.12)",
+          "oklch(95% 0.0161 141.12)"
+        ]
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Dark Surface",
+        "tonalRamp": [
+          "oklch(15% 0.0230 137.23)",
+          "oklch(27% 0.0230 137.23)",
+          "oklch(38% 0.0230 137.23)",
+          "oklch(49% 0.0230 137.23)",
+          "oklch(61% 0.0230 137.23)",
+          "oklch(72% 0.0230 137.23)",
+          "oklch(84% 0.0230 137.23)",
+          "oklch(95% 0.0230 137.23)"
+        ]
+      },
+      "dark-subtle": {
+        "role": "neutral",
+        "displayName": "Dark Subtle Fill",
+        "tonalRamp": [
+          "oklch(15% 0.0260 136.12)",
+          "oklch(27% 0.0260 136.12)",
+          "oklch(38% 0.0260 136.12)",
+          "oklch(49% 0.0260 136.12)",
+          "oklch(61% 0.0260 136.12)",
+          "oklch(72% 0.0260 136.12)",
+          "oklch(84% 0.0260 136.12)",
+          "oklch(95% 0.0260 136.12)"
+        ]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Dark Foreground",
+        "tonalRamp": [
+          "oklch(15% 0.0136 120.27)",
+          "oklch(27% 0.0136 120.27)",
+          "oklch(38% 0.0136 120.27)",
+          "oklch(49% 0.0136 120.27)",
+          "oklch(61% 0.0136 120.27)",
+          "oklch(72% 0.0136 120.27)",
+          "oklch(84% 0.0136 120.27)",
+          "oklch(95% 0.0136 120.27)"
+        ]
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "Dark Secondary Text",
+        "tonalRamp": [
+          "oklch(15% 0.0295 133.78)",
+          "oklch(27% 0.0295 133.78)",
+          "oklch(38% 0.0295 133.78)",
+          "oklch(49% 0.0295 133.78)",
+          "oklch(61% 0.0295 133.78)",
+          "oklch(72% 0.0295 133.78)",
+          "oklch(84% 0.0295 133.78)",
+          "oklch(95% 0.0295 133.78)"
+        ]
+      },
+      "dark-line": {
+        "role": "neutral",
+        "displayName": "Dark Rule and Border",
+        "tonalRamp": [
+          "oklch(15% 0.0310 137.92)",
+          "oklch(27% 0.0310 137.92)",
+          "oklch(38% 0.0310 137.92)",
+          "oklch(49% 0.0310 137.92)",
+          "oklch(61% 0.0310 137.92)",
+          "oklch(72% 0.0310 137.92)",
+          "oklch(84% 0.0310 137.92)",
+          "oklch(95% 0.0310 137.92)"
+        ]
+      },
+      "dark-heat-0": {
+        "role": "tertiary",
+        "displayName": "Dark Activity Level 0",
+        "tonalRamp": [
+          "#343e30",
+          "#405a36",
+          "#5c8050",
+          "#91b864",
+          "#c9f374"
+        ]
+      },
+      "dark-heat-1": {
+        "role": "tertiary",
+        "displayName": "Dark Activity Level 1",
+        "tonalRamp": [
+          "#343e30",
+          "#405a36",
+          "#5c8050",
+          "#91b864",
+          "#c9f374"
+        ]
+      },
+      "dark-heat-2": {
+        "role": "tertiary",
+        "displayName": "Dark Activity Level 2",
+        "tonalRamp": [
+          "#343e30",
+          "#405a36",
+          "#5c8050",
+          "#91b864",
+          "#c9f374"
+        ]
+      },
+      "dark-heat-3": {
+        "role": "tertiary",
+        "displayName": "Dark Activity Level 3",
+        "tonalRamp": [
+          "#343e30",
+          "#405a36",
+          "#5c8050",
+          "#91b864",
+          "#c9f374"
+        ]
+      },
+      "dark-heat-4": {
+        "role": "tertiary",
+        "displayName": "Dark Activity Level 4",
+        "tonalRamp": [
+          "#343e30",
+          "#405a36",
+          "#5c8050",
+          "#91b864",
+          "#c9f374"
+        ]
+      },
+      "preview-surface": {
+        "role": "neutral",
+        "displayName": "Evergreen Preview",
+        "tonalRamp": [
+          "oklch(15% 0.0230 137.23)",
+          "oklch(27% 0.0230 137.23)",
+          "oklch(38% 0.0230 137.23)",
+          "oklch(49% 0.0230 137.23)",
+          "oklch(61% 0.0230 137.23)",
+          "oklch(72% 0.0230 137.23)",
+          "oklch(84% 0.0230 137.23)",
+          "oklch(95% 0.0230 137.23)"
+        ]
+      },
+      "preview-ink": {
+        "role": "neutral",
+        "displayName": "Preview Foreground",
+        "tonalRamp": [
+          "oklch(15% 0.0164 121.77)",
+          "oklch(27% 0.0164 121.77)",
+          "oklch(38% 0.0164 121.77)",
+          "oklch(49% 0.0164 121.77)",
+          "oklch(61% 0.0164 121.77)",
+          "oklch(72% 0.0164 121.77)",
+          "oklch(84% 0.0164 121.77)",
+          "oklch(95% 0.0164 121.77)"
+        ]
+      },
+      "preview-muted": {
+        "role": "neutral",
+        "displayName": "Preview Secondary Text",
+        "tonalRamp": [
+          "oklch(15% 0.0314 134.45)",
+          "oklch(27% 0.0314 134.45)",
+          "oklch(38% 0.0314 134.45)",
+          "oklch(49% 0.0314 134.45)",
+          "oklch(61% 0.0314 134.45)",
+          "oklch(72% 0.0314 134.45)",
+          "oklch(84% 0.0314 134.45)",
+          "oklch(95% 0.0314 134.45)"
+        ]
+      },
+      "preview-line": {
+        "role": "neutral",
+        "displayName": "Preview Rule",
+        "tonalRamp": [
+          "oklch(15% 0.0323 136.55)",
+          "oklch(27% 0.0323 136.55)",
+          "oklch(38% 0.0323 136.55)",
+          "oklch(49% 0.0323 136.55)",
+          "oklch(61% 0.0323 136.55)",
+          "oklch(72% 0.0323 136.55)",
+          "oklch(84% 0.0323 136.55)",
+          "oklch(95% 0.0323 136.55)"
+        ]
+      },
+      "preview-accent": {
+        "role": "primary",
+        "displayName": "Preview Lime",
+        "tonalRamp": [
+          "oklch(15% 0.1613 124.71)",
+          "oklch(27% 0.1613 124.71)",
+          "oklch(38% 0.1613 124.71)",
+          "oklch(49% 0.1613 124.71)",
+          "oklch(61% 0.1613 124.71)",
+          "oklch(72% 0.1613 124.71)",
+          "oklch(84% 0.1613 124.71)",
+          "oklch(95% 0.1613 124.71)"
+        ]
+      },
+      "preview-heat-0": {
+        "role": "tertiary",
+        "displayName": "Preview Activity Level 0",
+        "tonalRamp": [
+          "#364131",
+          "#49613d",
+          "#668b4d",
+          "#93bd5e",
+          "#c9f374"
+        ]
+      },
+      "preview-heat-1": {
+        "role": "tertiary",
+        "displayName": "Preview Activity Level 1",
+        "tonalRamp": [
+          "#364131",
+          "#49613d",
+          "#668b4d",
+          "#93bd5e",
+          "#c9f374"
+        ]
+      },
+      "preview-heat-2": {
+        "role": "tertiary",
+        "displayName": "Preview Activity Level 2",
+        "tonalRamp": [
+          "#364131",
+          "#49613d",
+          "#668b4d",
+          "#93bd5e",
+          "#c9f374"
+        ]
+      },
+      "preview-heat-3": {
+        "role": "tertiary",
+        "displayName": "Preview Activity Level 3",
+        "tonalRamp": [
+          "#364131",
+          "#49613d",
+          "#668b4d",
+          "#93bd5e",
+          "#c9f374"
+        ]
+      },
+      "preview-heat-4": {
+        "role": "tertiary",
+        "displayName": "Preview Activity Level 4",
+        "tonalRamp": [
+          "#364131",
+          "#49613d",
+          "#668b4d",
+          "#93bd5e",
+          "#c9f374"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing hero headline."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Dashboard page heading."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Dashboard section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descriptions and general interface text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Overview metric labels."
+      },
+      "metric": {
+        "displayName": "Metric",
+        "purpose": "Primary workspace metrics with tabular numerals."
+      }
+    },
+    "shadows": [
+      {
+        "name": "preview-ambient",
+        "value": "0 18px 40px #2030151d",
+        "purpose": "Soft shadow under the floating landing preview."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-colors",
+        "value": "background-color .16s ease, border-color .16s ease, color .16s ease",
+        "purpose": "Animate button background, outline border color, and text color during state changes."
+      },
+      {
+        "name": "page-scroll",
+        "value": "smooth",
+        "purpose": "Use smooth scrolling for page navigation."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "scroll-behavior: auto; transition: none",
+        "purpose": "Disable scrolling animation and transitions when reduced motion is requested."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-dashboard",
+        "value": "1130px"
+      },
+      {
+        "name": "dashboard-top-nav",
+        "value": "900px"
+      },
+      {
+        "name": "stacked-hero",
+        "value": "740px"
+      },
+      {
+        "name": "mobile",
+        "value": "520px"
+      },
+      {
+        "name": "narrow-mobile",
+        "value": "360px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action for a form or workspace view.",
+      "html": "<button class=\"ds-button-primary\" type=\"button\">Sync profiles</button>",
+      "css": ".ds-button-primary { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; padding: 0 15px; border: 1px solid transparent; border-radius: 9px; background: var(--action, #202b1c); color: var(--action-ink, #f8fbee); font: 800 .875rem/1.55 Manrope, system-ui, sans-serif; cursor: pointer; transition: background-color .16s ease, border-color .16s ease, color .16s ease; } .ds-button-primary:hover:not(:disabled) { background: var(--action-hover, #38472d); color: var(--action-ink, #f8fbee); } .ds-button-primary:focus-visible { outline: 2px solid var(--focus, #4c7a2a); outline-offset: 4px; } .ds-button-primary:disabled { cursor: wait; opacity: .66; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Supporting action with a neutral border.",
+      "html": "<button class=\"ds-button-outline\" type=\"button\">Share profile</button>",
+      "css": ".ds-button-outline { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; padding: 0 15px; border: 1px solid var(--line, #dce1d4); border-radius: 9px; background: var(--surface, #fff); color: var(--ink, #181e16); font: 800 .875rem/1.55 Manrope, system-ui, sans-serif; cursor: pointer; transition: background-color .16s ease, border-color .16s ease, color .16s ease; } .ds-button-outline:hover:not(:disabled) { background: var(--subtle, #eef0e8); color: var(--ink, #181e16); } .ds-button-outline:focus-visible { outline: 2px solid var(--focus, #4c7a2a); outline-offset: 4px; } .ds-button-outline:disabled { cursor: wait; opacity: .66; }"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Low-emphasis action on a transparent background.",
+      "html": "<button class=\"ds-button-text\" type=\"button\">Sign out</button>",
+      "css": ".ds-button-text { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; padding: 0 15px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--muted, #586254); font: 800 .875rem/1.55 Manrope, system-ui, sans-serif; cursor: pointer; transition: background-color .16s ease, border-color .16s ease, color .16s ease; } .ds-button-text:hover:not(:disabled) { background: var(--subtle, #eef0e8); color: var(--ink, #181e16); } .ds-button-text:focus-visible { outline: 2px solid var(--focus, #4c7a2a); outline-offset: 4px; } .ds-button-text:disabled { cursor: wait; opacity: .66; }"
+    },
+    {
+      "name": "Profile Field",
+      "kind": "input",
+      "refersTo": "profile-field",
+      "description": "Accept a username or profile URL.",
+      "html": "<label class=\"ds-field\">GitHub <span>Optional</span><input placeholder=\"Username or profile URL\" type=\"text\"></label>",
+      "css": ".ds-field { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 7px; color: var(--ink, #181e16); font: 800 .8125rem/1.55 Manrope, system-ui, sans-serif; } .ds-field span { color: var(--muted, #586254); font-size: .67rem; } .ds-field input { grid-column: 1 / -1; min-width: 0; min-height: 42px; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line, #dce1d4); border-radius: 8px; background: var(--page, #f7f8f2); color: var(--ink, #181e16); caret-color: var(--accent, #416629); font: 500 .8125rem/1.55 Manrope, system-ui, sans-serif; } .ds-field input::placeholder { color: var(--muted, #586254); opacity: 1; } .ds-field input:focus-visible { outline: 2px solid var(--focus, #4c7a2a); outline-offset: 4px; }"
+    },
+    {
+      "name": "Dashboard Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Show the current section with a tinted fill.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Example dashboard\"><a href=\"#overview\" aria-current=\"location\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg>Overview</a><a href=\"#activity\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 17v4h18M8 15l4-6 4 2 5-7\"/></svg>Activity</a></nav>",
+      "css": ".ds-nav { display: grid; gap: 5px; } .ds-nav a { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 8px; color: var(--muted, #586254); font: 750 .875rem/1.55 Manrope, system-ui, sans-serif; text-decoration: none; } .ds-nav svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .ds-nav a:hover { background: var(--subtle, #eef0e8); color: var(--ink, #181e16); } .ds-nav a[aria-current] { background: var(--good-bg, #eaf1df); color: var(--good, #386125); } .ds-nav a:focus-visible { outline: 2px solid var(--focus, #4c7a2a); outline-offset: 4px; }"
+    },
+    {
+      "name": "Contest Filters",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Indicate the selected platform filter with a positive tint.",
+      "html": "<div class=\"ds-filters\" role=\"group\" aria-label=\"Example contest filters\"><button aria-pressed=\"true\" type=\"button\">All</button><button aria-pressed=\"false\" type=\"button\">Codeforces</button></div>",
+      "css": ".ds-filters { display: flex; flex-wrap: wrap; gap: 4px; } .ds-filters button { min-height: 36px; padding: 5px 9px; border: 1px solid var(--line, #dce1d4); border-radius: 7px; color: var(--muted, #586254); background: var(--surface, #fff); font: 750 .76rem/1.55 Manrope, system-ui, sans-serif; cursor: pointer; } .ds-filters button:hover { color: var(--ink, #181e16); background: var(--subtle, #eef0e8); } .ds-filters button[aria-pressed=true] { border-color: transparent; color: var(--good, #386125); background: var(--good-bg, #eaf1df); } .ds-filters button:focus-visible { outline: 2px solid var(--focus, #4c7a2a); outline-offset: 4px; }"
+    },
+    {
+      "name": "Difficulty Tags",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Pair the difficulty label with the corresponding semantic text and fill.",
+      "html": "<div class=\"ds-tags\"><span class=\"ds-easy\">Easy 120</span><span class=\"ds-medium\">Medium 178</span><span class=\"ds-hard\">Hard 50</span></div>",
+      "css": ".ds-tags { display: flex; flex-wrap: wrap; gap: 4px; } .ds-tags span { display: inline-flex; padding: 2px 6px; border-radius: 5px; font: 750 .68rem/1.55 Manrope, system-ui, sans-serif; } .ds-easy { color: var(--good, #386125); background: var(--good-bg, #eaf1df); } .ds-medium { color: var(--warn, #856018); background: var(--warn-bg, #f9f0db); } .ds-hard { color: var(--error, #a53531); background: var(--error-bg, #fcebe8); }"
+    },
+    {
+      "name": "Platform Card",
+      "kind": "card",
+      "refersTo": "platform-card",
+      "description": "Highlight a platform metric and place its supporting values in ruled rows.",
+      "html": "<article class=\"ds-platform-card\"><h3>Codeforces</h3><div class=\"ds-metric\">1,612</div><div class=\"ds-caption\">Current rating</div><div class=\"ds-meta\"><span>Contests</span><strong>28</strong></div></article>",
+      "css": ".ds-platform-card { min-width: 0; padding: 14px; border: 1px solid var(--line, #dce1d4); border-radius: var(--radius, 14px); background: var(--surface, #fff); color: var(--ink, #181e16); font: 500 15px/1.55 Manrope, system-ui, sans-serif; } .ds-platform-card h3 { margin: 0; font-size: .91rem; line-height: 1.16; letter-spacing: -.03em; } .ds-metric { margin-top: 13px; font-size: 1.9rem; line-height: 1.15; font-weight: 800; letter-spacing: -.035em; font-variant-numeric: tabular-nums; } .ds-caption { color: var(--muted, #586254); font-size: .75rem; } .ds-meta { margin-top: 9px; display: flex; justify-content: space-between; gap: 8px; padding-top: 4px; border-top: 1px solid var(--line, #dce1d4); font-size: .72rem; } .ds-meta span { color: var(--muted, #586254); } .ds-meta strong { font-weight: 800; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Activity Heatmap",
+      "kind": "custom",
+      "refersTo": "heatmap",
+      "description": "Show daily activity in seven rows and label the five-level intensity scale.",
+      "html": "<div class=\"ds-heatmap\"><div class=\"ds-grid\" role=\"img\" aria-label=\"Sample coding activity for five weeks\"><span data-level=\"0\"></span><span data-level=\"0\"></span><span data-level=\"2\"></span><span data-level=\"0\"></span><span data-level=\"4\"></span><span data-level=\"0\"></span><span data-level=\"1\"></span><span data-level=\"2\"></span><span data-level=\"0\"></span><span data-level=\"3\"></span><span data-level=\"2\"></span><span data-level=\"0\"></span><span data-level=\"3\"></span><span data-level=\"1\"></span><span data-level=\"0\"></span><span data-level=\"1\"></span><span data-level=\"0\"></span><span data-level=\"4\"></span><span data-level=\"0\"></span><span data-level=\"0\"></span><span data-level=\"1\"></span><span data-level=\"1\"></span><span data-level=\"2\"></span><span data-level=\"2\"></span><span data-level=\"0\"></span><span data-level=\"0\"></span><span data-level=\"0\"></span><span data-level=\"0\"></span><span data-level=\"2\"></span><span data-level=\"3\"></span><span data-level=\"0\"></span><span data-level=\"1\"></span><span data-level=\"2\"></span><span data-level=\"4\"></span><span data-level=\"1\"></span></div><div class=\"ds-legend\">Less <span data-level=\"0\"></span><span data-level=\"1\"></span><span data-level=\"2\"></span><span data-level=\"3\"></span><span data-level=\"4\"></span> More</div></div>",
+      "css": ".ds-heatmap { padding: 15px; border: 1px solid var(--line, #dce1d4); border-radius: var(--radius, 14px); background: var(--surface, #fff); color: var(--muted, #586254); font: 500 .75rem/1.55 Manrope, system-ui, sans-serif; } .ds-heatmap .ds-grid { display: grid; grid-template: repeat(7, var(--heat-size, 14px)) / repeat(5, var(--heat-size, 14px)); grid-auto-flow: column; gap: var(--heat-gap, 3px); } .ds-heatmap [data-level] { display: inline-block; border-radius: 2px; } .ds-heatmap .ds-legend { display: flex; align-items: center; gap: 5px; margin-top: 12px; } .ds-heatmap .ds-legend span { width: 10px; height: 10px; } .ds-heatmap [data-level=\"0\"] { background: var(--heat-0, #e9eee2); } .ds-heatmap [data-level=\"1\"] { background: var(--heat-1, #cfdfba); } .ds-heatmap [data-level=\"2\"] { background: var(--heat-2, #abc686); } .ds-heatmap [data-level=\"3\"] { background: var(--heat-3, #78a257); } .ds-heatmap [data-level=\"4\"] { background: var(--heat-4, #426d32); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Progress at a glance",
+    "overview": "CodeTrack uses a pale green canvas and a compact hierarchy to keep coding metrics, dates, and platform names easy to scan. Manrope carries the interface from the landing headline to dashboard labels. Tabular figures and quiet rules organize values into rows and columns.\n\nThe dark product preview shows the same data patterns in a self-contained sample. The workspace opens in light mode by default and remembers a manually selected theme. Both workspace themes keep the same layout and geometry.",
+    "keyCharacteristics": [
+      "Pale green and evergreen surfaces with lime accents in the product preview and dark theme.",
+      "Tabular figures, close-set headings, and compact supporting labels.",
+      "Thin rules around panels and between related rows and metrics."
+    ],
+    "rules": [
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Use tabular figures in comparable data, including summary metrics, ranks, ratings, and share statistics.",
+        "section": "typography"
+      },
+      {
+        "name": "The Dashboard Surface Rule",
+        "body": "Use background fills and thin rules to define dashboard groups. The landing preview carries the ambient shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do align comparable figures and enable tabular numerals for metrics, ranks, and ratings.",
+      "Do pair a status color with visible wording or a numeric sign.",
+      "Do keep the Sample data label visible in every preview tab.",
+      "Do preserve visible keyboard focus in both workspace themes and in the preview."
+    ],
+    "donts": [
+      "Don’t turn each overview value into its own floating card. Group the values inside one ruled panel.",
+      "Don’t use green intensity to communicate status severity. The activity ramp indicates amount of activity.",
+      "Don’t clip the dashboard activity calendar at narrow widths. Keep the horizontal scroll area available."
+    ]
+  }
+}

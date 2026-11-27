@@ -168,6 +168,38 @@ async function runTests() {
     assert.ok(!healthCache.includes("s-maxage"), "Health check must not have s-maxage cache header");
     console.log("✓ /api/health is unchanged and not CDN cached");
 
+    console.log("Testing GitHub contribution counts...");
+    globalThis.fetch = async (url) => {
+      const path = String(url);
+      if (path.endsWith("/contributions")) {
+        return new Response(`
+          <td data-level="2" id="first" data-date="2026-11-22"></td>
+          <td id="second" data-date="2026-11-23" data-level="3"></td>
+          <td data-date="2026-11-24" data-level="0"></td>
+          <tool-tip for="first">12 contributions on November 22nd.</tool-tip>
+          <tool-tip for="second">1,025 contributions on November 23rd.</tool-tip>
+        `);
+      }
+      if (path.endsWith("/graphql")) return new Response("Unavailable", { status: 503 });
+      if (path.includes("/repos?")) return Response.json([]);
+      return Response.json({ login: "fixture" });
+    };
+    const github = await originalFetch(`${baseUrl}/api/github/fixture`);
+    const githubBody = await github.json();
+    assert.equal(githubBody.activityAvailable, true);
+    assert.deepEqual(githubBody.activity, { "2026-11-22": 12, "2026-11-23": 1025 });
+    assert.match(github.headers.get("cache-control"), /s-maxage/);
+
+    globalThis.fetch = async (url) => {
+      const path = String(url);
+      if (path.endsWith("/contributions")) return new Response('<td data-level="3" data-date="2026-11-22"></td>');
+      if (path.endsWith("/graphql")) return new Response("Unavailable", { status: 503 });
+      return Response.json(path.includes("/repos?") ? [] : { login: "fixture" });
+    };
+    const missingGithub = await originalFetch(`${baseUrl}/api/github/fixture`);
+    assert.equal((await missingGithub.json()).activityAvailable, false);
+    assert.match(missingGithub.headers.get("cache-control"), /no-store/);
+
     // -------------------------------------------------------------
     // Test 7: Rate limiter (60 allowed, 61st returns 429)
     // -------------------------------------------------------------

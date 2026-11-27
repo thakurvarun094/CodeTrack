@@ -5,8 +5,12 @@
 const $ = (id) => document.getElementById(id);
 
 // Application State
-let isDarkMode = localStorage.getItem('codetrack_dark_mode') !== 'false';
+let isDarkMode = localStorage.getItem('codetrack_dark_mode') === 'true';
 let currentUser = null;
+let handleOwner;
+let handleEditVersion = 0;
+let handleCloudWrites = Promise.resolve();
+let profileLoadVersion = 0;
 let supabaseClient = null;
 let leetcodeData = null;
 let codeforcesData = null;
@@ -16,6 +20,33 @@ let githubData = null;
 let combinedContests = [];
 let upcomingContests = [];
 let currentContestFilter = "all";
+
+const profileSources = [
+  {
+    platform: "leetcode", name: "LeetCode", prefix: "lc", render: renderLeetcode,
+    reset: { Solved: "—", Easy: "—", Medium: "—", Hard: "—", Rating: "—", GlobalRank: "—", Contests: "—" },
+    home: "https://leetcode.com",
+    setData: data => { leetcodeData = data; }
+  },
+  {
+    platform: "codeforces", name: "Codeforces", prefix: "cf", render: renderCodeforces,
+    reset: { Rating: "—", RankTitle: "current rating", Max: "—", Best: "—", Rank: "—", Contests: "—", Solved: "—" },
+    home: "https://codeforces.com",
+    setData: data => { codeforcesData = data; }
+  },
+  {
+    platform: "codechef", name: "CodeChef", prefix: "cc", render: renderCodechef,
+    reset: { Rating: "—", Stars: "No rating loaded", Division: "Division —", GlobalRank: "Global: —", CountryRank: "Country: —", Max: "—", Best: "—", Contests: "—", Solved: "—" },
+    home: "https://www.codechef.com",
+    setData: data => { codechefData = data; }
+  },
+  {
+    platform: "github", name: "GitHub", prefix: "gh", render: renderGithub,
+    reset: { Stars: "—", Repos: "—", Followers: "—", Forks: "—", Languages: "No repositories loaded" },
+    home: "https://github.com",
+    setData: data => { githubData = data; }
+  }
+];
 
 // Command Center State
 let isCommandCenterManuallyExpanded = false;
@@ -48,9 +79,9 @@ function renderCompressedPlatformPills() {
   container.innerHTML = linked
     .map(
       (p) => `
-    <span class="ccc-pill" title="${p.name}: ${p.val}">
+    <span class="ccc-pill" title="${p.name}: ${escapeHtml(p.val)}">
       <img src="${p.icon}" alt="${p.name}" class="ccc-pill-icon">
-      <span>${p.val}</span>
+      <span>${escapeHtml(p.val)}</span>
     </span>
   `
     )
@@ -58,57 +89,69 @@ function renderCompressedPlatformPills() {
 }
 
 function updateCommandCenterState(forceExpand = null) {
-  const connectCard = $("dash-connect");
-  const compressedBar = $("commandCenterCompressed");
-  const fab = $("fabCommandCenter");
-  if (!connectCard) return;
+  if (forceExpand !== null) isCommandCenterManuallyExpanded = forceExpand;
 
-  const hasDetails = hasGivenDetails();
+  const expanded = isCommandCenterManuallyExpanded || !hasGivenDetails();
+  $("dash-connect").style.display = expanded ? "block" : "none";
+  $("commandCenterCompressed").style.display = expanded ? "none" : "flex";
+  $("collapseCommandCenterBtn").hidden = !hasGivenDetails();
+  if (!expanded) renderCompressedPlatformPills();
+}
 
-  if (forceExpand === true) {
-    isCommandCenterManuallyExpanded = true;
-  } else if (forceExpand === false) {
-    isCommandCenterManuallyExpanded = false;
-  }
-
-  // If user has NOT given details yet, always keep full form open
-  if (!hasDetails) {
-    connectCard.style.display = "block";
-    if (compressedBar) compressedBar.style.display = "none";
-    if (fab) fab.classList.remove("visible");
-    return;
-  }
-
-  // If user has given details at least once
-  if (isCommandCenterManuallyExpanded) {
-    connectCard.style.display = "block";
-    if (compressedBar) compressedBar.style.display = "none";
-    if (fab) fab.classList.remove("visible");
-  } else {
-    // Compress to small icon / compact strip
-    connectCard.style.display = "none";
-    if (compressedBar) {
-      compressedBar.style.display = "flex";
-      renderCompressedPlatformPills();
-    }
-    const isDashboardVisible = $("dashboardView") && $("dashboardView").style.display !== "none";
-    if (fab && isDashboardVisible) {
-      fab.classList.add("visible");
-    } else if (fab) {
-      fab.classList.remove("visible");
-    }
-  }
+function uiIcon(name) {
+  return `<svg class="icon" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
 }
 
 function applyTheme() {
-  document.documentElement.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
-  const icon = isDarkMode ? '☀️' : '🌙';
-  const toggleBtn = document.getElementById('darkModeToggle');
-  if (toggleBtn) toggleBtn.textContent = icon;
-  const navLanding = document.getElementById('navThemeToggleLanding');
-  if (navLanding) navLanding.textContent = icon;
-  const navDash = document.getElementById('navThemeToggleDash');
-  if (navDash) navDash.textContent = icon;
+  document.documentElement.dataset.theme = isDarkMode ? "dark" : "light";
+  for (const id of ["navThemeToggleLanding", "navThemeToggleDash"]) {
+    const button = $(id);
+    button.innerHTML = uiIcon(isDarkMode ? "sun" : "moon");
+    button.setAttribute("aria-label", isDarkMode ? "Switch to light mode" : "Switch to dark mode");
+  }
+}
+
+function setupProductPreview() {
+  const heatmap = $("previewHeatmap");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  for (let week = 0; week < 20; week++) {
+    for (let day = 0; day < 7; day++) {
+      const rhythm = Math.floor((Math.sin((week + 1) * 23.84 + day * 71.28) + 1) * 2.5);
+      const level = day === 0 || day === 6 ? Math.max(0, rhythm - 2) : rhythm;
+      const cell = document.createElement("i");
+      cell.dataset.level = level;
+      cell.style.setProperty("--activity-delay", (week * 31 + day * 12) + "ms");
+      heatmap.appendChild(cell);
+    }
+  }
+
+  function replayActivity() {
+    heatmap.classList.remove("preview-animating");
+    if (reducedMotion.matches) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => heatmap.classList.add("preview-animating")));
+  }
+
+  $("replayPreview").addEventListener("click", replayActivity);
+  if ("IntersectionObserver" in window) {
+    const reveal = new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      if (!heatmap.closest("[hidden]")) replayActivity();
+    }, { threshold: 0.5 });
+    reveal.observe(heatmap);
+  } else {
+    replayActivity();
+  }
+
+  const switches = document.querySelectorAll("[data-preview]");
+  const panels = document.querySelectorAll("[data-preview-panel]");
+  switches.forEach(button => {
+    button.addEventListener("click", () => {
+      switches.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+      panels.forEach(panel => { panel.hidden = panel.dataset.previewPanel !== button.dataset.preview; });
+      if (button.dataset.preview === "activity") replayActivity();
+    });
+  });
 }
 
 function toggleDarkMode() {
@@ -122,9 +165,9 @@ const formatDate = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(
 // Initialize on DOM Ready
 document.addEventListener("DOMContentLoaded", () => {
   applyTheme();
+  setupProductPreview();
   initSupabase();
   setupEventListeners();
-  loadSavedHandles();
   updatePlatformLinkBadges();
   updateCommandCenterState();
   renderHeatmap({});
@@ -146,14 +189,11 @@ document.addEventListener("DOMContentLoaded", () => {
 const DEFAULT_SB_URL = "https://znynzlweuwtehigifoqy.supabase.co";
 const DEFAULT_SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpueW56bHdldXd0ZWhpZ2lmb3F5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA1OTkwOTEsImV4cCI6MjEwNjE3NTA5MX0.jkFOCo0Hp1t_SCJyfkGIARFfFGkZbUf4x3cPWzwaLuI";
 
-function showAuthNotice(message, type = "info", actionBtn = null) {
+function showAuthNotice(message, type = "info") {
   const el = $("authNotice");
   if (!el) return;
   el.className = `auth-notice-box ${type}`;
-  el.innerHTML = `<div>${message}</div>`;
-  if (actionBtn) {
-    el.appendChild(actionBtn);
-  }
+  el.textContent = message;
   el.style.display = "block";
 }
 
@@ -179,7 +219,8 @@ function handleInitialRoute() {
     return;
   }
 
-  if (hash === "#/dashboard" || (savedGuest && hash !== "#/")) {
+  if (hash && !hash.startsWith("#/") && $("landingView").style.display !== "none") return;
+  if (hash === "#/dashboard" || (savedGuest && !hash)) {
     switchView("dashboard");
   } else {
     switchView("landing");
@@ -194,27 +235,27 @@ function switchView(viewName) {
     if (landing) landing.style.display = "none";
     if (dashboard) dashboard.style.display = "block";
     window.location.hash = "#/dashboard";
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo(0, 0);
 
-    // Update user info in dashboard top bar
+    setHandleOwner(currentUser);
     updateDashboardUserUI();
+    window.CodeTrackCampus.load(currentUser);
 
     // Check command center compression state
     updateCommandCenterState();
 
     // If handles exist, trigger live load
-    const hasHandles = $("leetcodeUser").value || $("codeforcesUser").value || $("codechefUser").value || $("githubUser").value;
-    if (hasHandles && !leetcodeData && !codeforcesData && !codechefData) {
+    const hasHandles = hasGivenDetails();
+    if (hasHandles && !leetcodeData && !codeforcesData && !codechefData && !githubData) {
       loadProfiles();
     }
   } else {
     if (landing) landing.style.display = "block";
     if (dashboard) dashboard.style.display = "none";
-    $("fabCommandCenter")?.classList.remove("visible");
     if (window.location.hash === "#/dashboard") {
       window.location.hash = "#/";
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo(0, 0);
     updateLandingUserUI();
   }
 }
@@ -258,7 +299,7 @@ async function checkSupabaseSession() {
     window.history.replaceState({}, document.title, window.location.origin + window.location.pathname + "#/");
 
     showAuthNotice(
-      `⚠️ Google Sign-In Notice: ${decodeURIComponent(errorMsg).replace(/\+/g, ' ')}. Please ensure your Google account is authorized or Google OAuth is enabled in Supabase.`,
+      `Google sign-in: ${errorMsg}. Please ensure your Google account is authorized or Google OAuth is enabled in Supabase.`,
       "error"
     );
     checkGuestSession();
@@ -270,7 +311,7 @@ async function checkSupabaseSession() {
   const hasToken = hashParams.has("access_token");
 
   if (code || hasToken) {
-    showAuthNotice("🔄 Completing Google Sign-In... Please wait.", "info");
+    showAuthNotice("Completing Google sign-in…", "info");
 
     if (code) {
       try {
@@ -279,6 +320,7 @@ async function checkSupabaseSession() {
           cleanAuthUrl();
           hideAuthNotice();
           handleUserLoggedIn({
+            id: data.session.user.id,
             name: data.session.user.user_metadata?.full_name || data.session.user.email?.split("@")[0] || "User",
             email: data.session.user.email,
             avatar: data.session.user.user_metadata?.avatar_url || "https://api.dicebear.com/7.x/bottts/svg?seed=coder",
@@ -297,6 +339,7 @@ async function checkSupabaseSession() {
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (session?.user) {
       currentUser = {
+        id: session.user.id,
         name: session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "User",
         email: session.user.email,
         avatar: session.user.user_metadata?.avatar_url || "https://api.dicebear.com/7.x/bottts/svg?seed=coder",
@@ -319,6 +362,7 @@ async function checkSupabaseSession() {
   supabaseClient.auth.onAuthStateChange((event, session) => {
     if (session?.user) {
       currentUser = {
+        id: session.user.id,
         name: session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "User",
         email: session.user.email,
         avatar: session.user.user_metadata?.avatar_url || "https://api.dicebear.com/7.x/bottts/svg?seed=coder",
@@ -345,6 +389,7 @@ async function checkSupabaseSession() {
           cleanAuthUrl();
           hideAuthNotice();
           handleUserLoggedIn({
+            id: session.user.id,
             name: session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "User",
             email: session.user.email,
             avatar: session.user.user_metadata?.avatar_url || "https://api.dicebear.com/7.x/bottts/svg?seed=coder",
@@ -376,7 +421,7 @@ async function handleGoogleLogin() {
   hideAuthNotice();
 
   if (window.location.protocol === "file:") {
-    showAuthNotice("⚠️ Google OAuth requires running on a web server (like http://localhost:3000), not direct file opening (file://).", "error");
+    showAuthNotice("Open CodeTrack through its web server to sign in with Google.", "error");
     return;
   }
 
@@ -417,7 +462,7 @@ async function handleGoogleLogin() {
     if (btn) btn.disabled = false;
     if (gText) gText.textContent = origText;
 
-    showAuthNotice(`Google Sign-In Error: ${err.message}`, "error");
+    showAuthNotice(`Google sign-in: ${err.message}`, "error");
   }
 }
 
@@ -432,7 +477,8 @@ function handleGuestLogin() {
   localStorage.setItem("codetrack_guest_user", JSON.stringify(guest));
 
   // If no handles filled yet, preload demo handles
-  if (!$("leetcodeUser").value && !$("codeforcesUser").value) {
+  setHandleOwner(guest);
+  if (!hasGivenDetails()) {
     applyPreset("tourist");
   }
 
@@ -447,6 +493,8 @@ function handleUserLoggedIn(user) {
 
 function handleUserLoggedOut() {
   currentUser = null;
+  window.CodeTrackCampus.load(null);
+  setHandleOwner(null);
   localStorage.removeItem("codetrack_guest_user");
   switchView("landing");
 }
@@ -456,8 +504,8 @@ function updateDashboardUserUI() {
     if ($("dashUserAvatar")) $("dashUserAvatar").src = currentUser.avatar || "https://api.dicebear.com/7.x/bottts/svg?seed=coder";
     if ($("dashUserName")) $("dashUserName").textContent = currentUser.name || "Coder";
   } else {
-    if ($("dashUserAvatar")) $("dashUserAvatar").src = "https://api.dicebear.com/7.x/bottts/svg?seed=alexcoder";
-    if ($("dashUserName")) $("dashUserName").textContent = "Alex Coder";
+    $("dashUserAvatar").src = "assets/codetrack.svg";
+    $("dashUserName").textContent = "Guest";
   }
 }
 
@@ -480,7 +528,7 @@ function updateLandingUserUI() {
       $("landingUserName").textContent = currentUser.name ? `Welcome back, ${currentUser.name}` : "Welcome back";
     }
     if ($("landingUserEmail")) {
-      $("landingUserEmail").textContent = currentUser.email || "Google Account Connected";
+      $("landingUserEmail").textContent = currentUser.provider === "guest" ? "Guest session" : currentUser.email || "Google account connected";
     }
   } else {
     if (signedInState) signedInState.style.display = "none";
@@ -529,10 +577,10 @@ function updatePlatformLinkBadges() {
     const el = $(id);
     if (!el) return;
     if (val && val.trim()) {
-      el.textContent = "Linked ✓";
+      el.textContent = "Added";
       el.className = "platform-link-status linked";
     } else {
-      el.textContent = "Not Linked";
+      el.textContent = "Optional";
       el.className = "platform-link-status";
     }
   };
@@ -543,34 +591,40 @@ function updatePlatformLinkBadges() {
 }
 
 function setupEventListeners() {
-  $("darkModeToggle")?.addEventListener("click", toggleDarkMode);
-  $("navThemeToggleLanding")?.addEventListener("click", toggleDarkMode);
-  $("navThemeToggleDash")?.addEventListener("click", toggleDarkMode);
+  $("navThemeToggleLanding").addEventListener("click", toggleDarkMode);
+  $("navThemeToggleDash").addEventListener("click", toggleDarkMode);
 
-  // Smooth scroll for all anchor links
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function(e) {
-      const href = this.getAttribute('href');
-      if (href.startsWith('#/')) return; // route links, not anchors
-      const target = document.querySelector(href);
-      if (target) {
-        e.preventDefault();
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+  const dashboardLinks = document.querySelectorAll(".dashboard-nav a");
+  function jump(hash) {
+    const section = document.getElementById(hash.slice(1));
+    if (!section) return;
+    dashboardLinks.forEach(item => {
+      if (item.hash === hash) item.setAttribute("aria-current", "location");
+      else item.removeAttribute("aria-current");
     });
+    section.tabIndex = -1;
+    section.focus({ preventScroll: true });
+    section.scrollIntoView();
+  }
+  $("dashboardView").addEventListener("click", event => {
+    const link = event.target.closest(".dashboard-nav a, [data-dash-jump]");
+    if (!link) return;
+    event.preventDefault();
+    jump(link.hash);
+  });
+  $("landingView").addEventListener("click", event => {
+    const link = event.target.closest("[data-open-dashboard]");
+    if (!link) return;
+    event.preventDefault();
+    if (currentUser) switchView("dashboard");
+    else handleGuestLogin();
   });
 
-  // Landing Page Buttons
-  $("navLoginTriggerBtn")?.addEventListener("click", () => {
-    const authBox = $("landingAuthBox");
-    if (authBox) {
-      authBox.scrollIntoView({ behavior: "smooth", block: "center" });
-      authBox.style.outline = "2px solid var(--primary)";
-      setTimeout(() => { authBox.style.outline = "none"; }, 1500);
-    }
-  });
+  $("navLoginTriggerBtn").addEventListener("click", () => $("landingGoogleSignInBtn").focus());
 
   $("landingGoogleSignInBtn")?.addEventListener("click", handleGoogleLogin);
+  $("landingGuestBtn").addEventListener("click", handleGuestLogin);
+  $("activitySource").addEventListener("change", renderCombinedDashboard);
   $("landingSignOutBtn")?.addEventListener("click", signOut);
 
   // Top Left Logo navigation & Back to Landing/Main buttons
@@ -602,53 +656,41 @@ function setupEventListeners() {
     $("leetcodeUser")?.focus();
   });
 
-  $("commandCenterCompressed")?.addEventListener("click", (e) => {
-    if (e.target.closest("#quickSyncBtn") || e.target.closest("#expandCommandCenterBtn")) return;
-    updateCommandCenterState(true);
-    $("dash-connect")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-
   $("quickSyncBtn")?.addEventListener("click", (e) => {
     e.stopPropagation();
     loadProfiles();
   });
 
-  $("collapseCommandCenterBtn")?.addEventListener("click", () => {
-    if (hasGivenDetails()) {
-      updateCommandCenterState(false);
-    } else {
-      showStatus("Please enter at least one platform handle before compressing.", "info");
-    }
-  });
-
-  $("fabCommandCenter")?.addEventListener("click", () => {
-    const isExpanded = isCommandCenterManuallyExpanded || !hasGivenDetails();
-    if (isExpanded && hasGivenDetails()) {
-      updateCommandCenterState(false);
-    } else {
-      updateCommandCenterState(true);
-      $("dash-connect")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      $("leetcodeUser")?.focus();
-    }
+  $("collapseCommandCenterBtn").addEventListener("click", () => {
+    updateCommandCenterState(false);
+    $("expandCommandCenterBtn").focus();
   });
 
   // Share Modal
   $("openShareModalBtn")?.addEventListener("click", openShareModal);
   $("closeShareModalBtn")?.addEventListener("click", closeShareModal);
   $("closeShareModalBtn2")?.addEventListener("click", closeShareModal);
-  $("copyShareTextBtn")?.addEventListener("click", copyShareSummary);
+  $("copyShareTextBtn").addEventListener("click", copyShareSummary);
+  $("shareModal").addEventListener("click", (event) => {
+    if (event.target === event.currentTarget) closeShareModal();
+  });
 
   // Profile Loading & Presets
-  $("loadBtn")?.addEventListener("click", () => loadProfiles());
+  $("profileForm").addEventListener("submit", event => {
+    event.preventDefault();
+    loadProfiles();
+  });
   $("refreshPlatformsBtn")?.addEventListener("click", () => loadProfiles());
   $("presetClear")?.addEventListener("click", () => clearAll());
 
   // Contest Filtering Tabs
   document.querySelectorAll(".filter-tab").forEach((tab) => {
-    tab.addEventListener("click", (e) => {
-      document.querySelectorAll(".filter-tab").forEach((t) => t.classList.remove("active"));
-      e.target.classList.add("active");
-      currentContestFilter = e.target.getAttribute("data-filter") || "all";
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".filter-tab").forEach((item) => {
+        item.classList.toggle("active", item === tab);
+        item.setAttribute("aria-pressed", String(item === tab));
+      });
+      currentContestFilter = tab.dataset.filter;
       renderContests();
     });
   });
@@ -658,64 +700,116 @@ function setupEventListeners() {
     const input = $(id);
     if (!input) return;
 
-    input.addEventListener("input", (e) => {
-      const cleaned = cleanHandle(e.target.value);
-      if (cleaned !== e.target.value) {
-        e.target.value = cleaned;
-      }
+    const updateHandle = () => {
+      const cleaned = cleanHandle(input.value);
+      if (cleaned !== input.value) input.value = cleaned;
       saveHandles();
       updatePlatformLinkBadges();
       renderCompressedPlatformPills();
-    });
+      $("collapseCommandCenterBtn").hidden = !hasGivenDetails();
+    };
 
-    input.addEventListener("change", (e) => {
-      const cleaned = cleanHandle(e.target.value);
-      if (cleaned !== e.target.value) {
-        e.target.value = cleaned;
-      }
-      saveHandles();
-      updatePlatformLinkBadges();
-      renderCompressedPlatformPills();
-    });
-
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") loadProfiles();
-    });
+    input.addEventListener("input", updateHandle);
+    input.addEventListener("change", updateHandle);
   });
 }
 
 function openShareModal() {
   updateShareCard();
-  const modal = $("shareModal");
-  if (modal) modal.style.display = "flex";
+  $("shareCopyStatus").textContent = "";
+  $("shareModal").showModal();
 }
 
 function closeShareModal() {
-  const modal = $("shareModal");
-  if (modal) modal.style.display = "none";
+  $("shareModal").close();
+}
+
+function handleStorageKey() {
+  return "codetrack_saved_handles:" + handleOwner;
 }
 
 function saveHandles() {
-  const handles = {
-    leetcode: cleanHandle($("leetcodeUser")?.value || ""),
-    codeforces: cleanHandle($("codeforcesUser")?.value || ""),
-    codechef: cleanHandle($("codechefUser")?.value || ""),
-    github: cleanHandle($("githubUser")?.value || "")
-  };
-  localStorage.setItem("codetrack_saved_handles", JSON.stringify(handles));
+  if (!handleOwner) return;
+  handleEditVersion++;
+  const identity = handleOwner;
+  const handles = getWorkspaceHandles();
+  localStorage.setItem(handleStorageKey(), JSON.stringify(handles));
+  if (identity !== "guest") syncHandleWrite(identity, handles);
 }
 
-function loadSavedHandles() {
-  const saved = localStorage.getItem("codetrack_saved_handles");
-  if (saved) {
+function syncHandleWrite(identity, handles) {
+  const pendingKey = "codetrack_handle_sync:" + identity;
+  const payload = JSON.stringify(handles);
+  localStorage.setItem(pendingKey, payload);
+  handleCloudWrites = handleCloudWrites.then(async () => {
+    if (handleOwner !== identity || localStorage.getItem(pendingKey) !== payload) return;
+    const { error } = await supabaseClient.from("ct_linked_handles").upsert({user_id:identity, handles});
+    if (!error && localStorage.getItem(pendingKey) === payload) localStorage.removeItem(pendingKey);
+  }).catch(() => {});
+}
+
+async function loadAccountHandles(identity, local, version) {
+  try {
+    const pending = localStorage.getItem("codetrack_handle_sync:" + identity);
+    if (pending) { syncHandleWrite(identity, JSON.parse(pending)); return; }
+    const { data, error } = await supabaseClient.from("ct_linked_handles").select("handles").eq("user_id",identity).maybeSingle();
+    if (handleOwner !== identity || handleEditVersion !== version || error) return;
+    if (!data) {
+      if (Object.keys(local).length) syncHandleWrite(identity, local);
+      return;
+    }
+    if (JSON.stringify(getWorkspaceHandles()) === JSON.stringify(data.handles)) return;
+    profileLoadVersion++;
+    setLoadingState(false);
+    for (const source of profileSources) {
+      $(source.platform + "User").value = data.handles[source.platform] || "";
+      resetProfileCard(source);
+    }
+    localStorage.setItem(handleStorageKey(), JSON.stringify(data.handles));
+    updatePlatformLinkBadges();
+    updateCommandCenterState();
+    if (hasGivenDetails()) loadProfiles();
+    else {
+      renderCombinedDashboard();
+      combinedContests = [];
+      renderContests();
+      hideStatus();
+    }
+  } catch {
+    // The local copy still supports platform sync.
+  }
+}
+
+function setHandleOwner(user) {
+  const identity = user?.id || (user?.provider === "guest" ? "guest" : null);
+  if (identity === handleOwner) return;
+  handleOwner = identity;
+  handleEditVersion++;
+  profileLoadVersion++;
+  setLoadingState(false);
+  let handles = {};
+  if (identity) {
     try {
-      const handles = JSON.parse(saved);
-      if (handles.leetcode && $("leetcodeUser")) $("leetcodeUser").value = handles.leetcode;
-      if (handles.codeforces && $("codeforcesUser")) $("codeforcesUser").value = handles.codeforces;
-      if (handles.codechef && $("codechefUser")) $("codechefUser").value = handles.codechef;
-      if (handles.github && $("githubUser")) $("githubUser").value = handles.github;
+      const existing = localStorage.getItem(handleStorageKey());
+      const legacy = identity !== "guest" && !existing ? localStorage.getItem("codetrack_saved_handles") : null;
+      handles = JSON.parse(existing || legacy || "{}");
+      if (legacy) {
+        localStorage.setItem(handleStorageKey(), legacy);
+        localStorage.removeItem("codetrack_saved_handles");
+      }
     } catch {}
   }
+  for (const source of profileSources) {
+    $(source.platform + "User").value = handles[source.platform] || "";
+    resetProfileCard(source);
+  }
+  combinedContests = [];
+  $("activitySource").value = "all";
+  hideStatus();
+  renderCombinedDashboard();
+  renderContests();
+  updatePlatformLinkBadges();
+  if (user?.id) loadAccountHandles(identity, handles, handleEditVersion);
 }
 
 function applyPreset(name) {
@@ -759,10 +853,7 @@ function clearAll() {
   updatePlatformLinkBadges();
   updateCommandCenterState(true);
 
-  leetcodeData = null;
-  codeforcesData = null;
-  codechefData = null;
-  githubData = null;
+  profileSources.forEach(source => resetProfileCard(source));
   combinedContests = [];
 
   // Reset Overview Metrics
@@ -771,53 +862,11 @@ function clearAll() {
   $("streak").textContent = "—";
   $("consistencyScore").textContent = "—";
   $("activeDaysSub").textContent = "Consistent practice days";
-
-  // Reset LC
-  $("lcUser").textContent = "Not connected";
-  $("lcSolved").textContent = "—";
-  $("lcEasy").textContent = "—";
-  $("lcMedium").textContent = "—";
-  $("lcHard").textContent = "—";
-  $("lcRating").textContent = "—";
-  $("lcGlobalRank").textContent = "—";
-  $("lcContests").textContent = "—";
-  $("lcLink").href = "https://leetcode.com";
-
-  // Reset CF
-  $("cfUser").textContent = "Not connected";
-  $("cfRating").textContent = "—";
-  $("cfRankTitle").textContent = "current rating";
-  $("cfMax").textContent = "—";
-  $("cfBest").textContent = "—";
-  $("cfRank").textContent = "—";
-  $("cfContests").textContent = "—";
-  $("cfSolved").textContent = "—";
-  $("cfLink").href = "https://codeforces.com";
-
-  // Reset CC
-  $("ccUser").textContent = "Not connected";
-  $("ccRating").textContent = "—";
-  $("ccStars").innerHTML = `<span class="star-empty">No rating loaded</span>`;
-  $("ccDivision").textContent = "Division —";
-  $("ccGlobalRank").textContent = "Global: —";
-  $("ccCountryRank").textContent = "Country: —";
-  $("ccMax").textContent = "—";
-  $("ccBest").textContent = "—";
-  $("ccContests").textContent = "—";
-  $("ccSolved").textContent = "—";
-  $("ccLink").href = "https://codechef.com";
-
-  // Reset GH
-  $("ghUser").textContent = "Not connected";
-  $("ghStars").textContent = "—";
-  $("ghRepos").textContent = "—";
-  $("ghFollowers").textContent = "—";
-  $("ghForks").textContent = "—";
-  $("ghLanguages").innerHTML = `<span class="lang-tag">No repos loaded</span>`;
-  $("ghLink").href = "https://github.com";
+  $("consistencyGrade").textContent = "Based on coding activity";
+  $("activityTotal").textContent = "0";
 
   hideStatus();
-  renderHeatmap({});
+  renderCombinedDashboard();
   renderContests();
 }
 
@@ -825,162 +874,105 @@ function clearAll() {
 // Parallel Live Synchronization
 // ==========================================================================
 
-async function loadProfiles() {
-  const lc = $("leetcodeUser").value.trim();
-  const cf = $("codeforcesUser").value.trim();
-  const cc = $("codechefUser").value.trim();
-  const gh = $("githubUser").value.trim();
+function resetProfileCard(source, message = "Not connected") {
+  $("card" + source.platform[0].toUpperCase() + source.platform.slice(1)).dataset.loaded = "false";
+  const note = $(source.prefix + "Coverage");
+  if (note) note.textContent = "Connect a profile to see its stats.";
+  source.setData(null);
+  $(source.prefix + "User").textContent = message;
+  $(source.prefix + "Link").href = source.home;
+  for (const [field, value] of Object.entries(source.reset)) {
+    $(source.prefix + field).textContent = value;
+  }
+}
 
-  if (!lc && !cf && !cc && !gh) {
-    showStatus("Please enter at least one platform username (LeetCode, Codeforces, CodeChef, or GitHub).", "error");
+async function fetchProfile(source, handle, version) {
+  try {
+    const response = await fetch(`/api/${source.platform}/${encodeURIComponent(handle)}`);
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      const message = response.status === 404 ? "User not found" : "Profile unavailable";
+      resetProfileCard(source, message);
+      return `${source.name}: ${error.error || message}`;
+    }
+
+    const data = await response.json();
+    if (version !== profileLoadVersion) return null;
+    source.render(data);
+    $("card" + source.platform[0].toUpperCase() + source.platform.slice(1)).dataset.loaded = "true";
+    source.setData(data);
+    return null;
+  } catch {
+    if (version !== profileLoadVersion) return null;
+    resetProfileCard(source, "Profile unavailable");
+    return `${source.name}: Profile unavailable. Try again.`;
+  }
+}
+
+function getWorkspaceHandles() {
+  return Object.fromEntries(profileSources.map(source => [source.platform, cleanHandle($(source.platform + "User").value)])
+    .filter(([, handle]) => handle));
+}
+
+async function loadProfiles() {
+  if ($("loadBtn").disabled) return;
+
+  const selected = [];
+  for (const source of profileSources) {
+    const handle = $(source.platform + "User").value.trim();
+    if (handle) selected.push({ source, handle });
+    else resetProfileCard(source);
+  }
+
+  if (!selected.length) {
+    renderCombinedDashboard();
+    buildCombinedContests();
+    renderContests();
+    showStatus("Enter at least one platform handle or profile URL.", "error");
     return;
   }
 
+  const version = ++profileLoadVersion;
   setLoadingState(true);
-  showStatus("Fetching live data from connected platform APIs...", "info");
+  showStatus("Fetching data for your connected profiles…", "info");
 
   try {
-    const promises = [];
-
-    if (lc) {
-      promises.push(
-        fetch(`/api/leetcode/${encodeURIComponent(lc)}`)
-          .then(async (r) => {
-            if (!r.ok) {
-              const err = await r.json().catch(() => ({}));
-              const isNotFound = r.status === 404;
-              if ($("lcUser")) $("lcUser").textContent = isNotFound ? "User not found" : "unavailable, try again later";
-              throw new Error(`LeetCode: ${err.error || (isNotFound ? "User not found" : "unavailable, try again later")}`);
-            }
-            return r.json();
-          })
-          .then((d) => { leetcodeData = d; })
-          .catch((err) => {
-            leetcodeData = null;
-            if ($("lcUser") && $("lcUser").textContent !== "User not found") {
-              $("lcUser").textContent = "unavailable, try again later";
-            }
-            throw err;
-          })
-      );
-    } else { leetcodeData = null; }
-
-    if (cf) {
-      promises.push(
-        fetch(`/api/codeforces/${encodeURIComponent(cf)}`)
-          .then(async (r) => {
-            if (!r.ok) {
-              const err = await r.json().catch(() => ({}));
-              const isNotFound = r.status === 404;
-              if ($("cfUser")) $("cfUser").textContent = isNotFound ? "User not found" : "unavailable, try again later";
-              throw new Error(`Codeforces: ${err.error || (isNotFound ? "User not found" : "unavailable, try again later")}`);
-            }
-            return r.json();
-          })
-          .then((d) => { codeforcesData = d; })
-          .catch((err) => {
-            codeforcesData = null;
-            if ($("cfUser") && $("cfUser").textContent !== "User not found") {
-              $("cfUser").textContent = "unavailable, try again later";
-            }
-            throw err;
-          })
-      );
-    } else { codeforcesData = null; }
-
-    if (cc) {
-      promises.push(
-        fetch(`/api/codechef/${encodeURIComponent(cc)}`)
-          .then(async (r) => {
-            if (!r.ok) {
-              const err = await r.json().catch(() => ({}));
-              const isNotFound = r.status === 404;
-              if ($("ccUser")) $("ccUser").textContent = isNotFound ? "User not found" : "unavailable, try again later";
-              throw new Error(`CodeChef: ${err.error || (isNotFound ? "User not found" : "unavailable, try again later")}`);
-            }
-            return r.json();
-          })
-          .then((d) => { codechefData = d; })
-          .catch((err) => {
-            codechefData = null;
-            if ($("ccUser") && $("ccUser").textContent !== "User not found") {
-              $("ccUser").textContent = "unavailable, try again later";
-            }
-            throw err;
-          })
-      );
-    } else { codechefData = null; }
-
-    if (gh) {
-      promises.push(
-        fetch(`/api/github/${encodeURIComponent(gh)}`)
-          .then(async (r) => {
-            if (!r.ok) {
-              const err = await r.json().catch(() => ({}));
-              const isNotFound = r.status === 404;
-              if ($("ghUser")) $("ghUser").textContent = isNotFound ? "User not found" : "unavailable, try again later";
-              throw new Error(`GitHub: ${err.error || (isNotFound ? "User not found" : "unavailable, try again later")}`);
-            }
-            return r.json();
-          })
-          .then((d) => { githubData = d; })
-          .catch((err) => {
-            githubData = null;
-            if ($("ghUser") && $("ghUser").textContent !== "User not found") {
-              $("ghUser").textContent = "unavailable, try again later";
-            }
-            throw err;
-          })
-      );
-    } else { githubData = null; }
-
-    const results = await Promise.allSettled(promises);
-    const errors = results
-      .filter((r) => r.status === "rejected")
-      .map((r) => r.reason.message);
-
-    if (leetcodeData) renderLeetcode(leetcodeData);
-    if (codeforcesData) renderCodeforces(codeforcesData);
-    if (codechefData) renderCodechef(codechefData);
-    if (githubData) renderGithub(githubData);
+    const errors = (await Promise.all(
+      selected.map(({ source, handle }) => fetchProfile(source, handle, version))
+    )).filter(Boolean);
+    if (version !== profileLoadVersion) return;
 
     renderCombinedDashboard();
     buildCombinedContests();
     renderContests();
     updatePlatformLinkBadges();
-    if (hasGivenDetails()) {
+    if (!errors.length && hasGivenDetails()) {
+      const syncHadFocus = document.activeElement === $("loadBtn");
       updateCommandCenterState(false);
+      if (syncHadFocus) $("expandCommandCenterBtn").focus();
     }
 
-    if (errors.length && errors.length === promises.length) {
+    if (errors.length && errors.length === selected.length) {
       showStatus(errors.join(" | "), "error");
     } else if (errors.length) {
       showStatus(`Partially loaded: ${errors.join(" | ")}`, "info");
     } else {
-      showStatus("✓ Live data successfully synchronized across all connected platforms!", "success");
+      showStatus("Connected profiles are up to date.", "success");
     }
   } catch (err) {
-    showStatus(err.message || "Failed to load platform data", "error");
+    if (version === profileLoadVersion) showStatus(err.message || "Failed to load platform data", "error");
   } finally {
-    setLoadingState(false);
+    if (version === profileLoadVersion) setLoadingState(false);
   }
 }
 
 function setLoadingState(isLoading) {
-  const btn = $("loadBtn");
-  const icon = $("btnIcon");
-  const text = $("btnText");
-
-  if (!btn) return;
-  if (isLoading) {
-    btn.disabled = true;
-    if (icon) icon.textContent = "⏳";
-    if (text) text.textContent = "Fetching Live Data...";
-  } else {
-    btn.disabled = false;
-    if (icon) icon.textContent = "⚡";
-    if (text) text.textContent = "Load & Sync Real Data";
+  for (const id of ["loadBtn", "quickSyncBtn", "refreshPlatformsBtn", "presetClear",
+    "leetcodeUser", "codeforcesUser", "codechefUser", "githubUser"]) {
+    $(id).disabled = isLoading;
   }
+  $("btnText").textContent = isLoading ? "Syncing profiles…" : "Sync profiles";
+  $("dash-connect").setAttribute("aria-busy", String(isLoading));
 }
 
 function showStatus(message, type = "info") {
@@ -1003,6 +995,7 @@ function hideStatus() {
 
 function renderLeetcode(data) {
   $("lcUser").textContent = `@${data.username}`;
+  $("lcCoverage").textContent = "Activity and solve totals are based on your public profile.";
   $("lcSolved").textContent = data.totalSolved.toLocaleString();
   $("lcEasy").textContent = data.easy.toLocaleString();
   $("lcMedium").textContent = data.medium.toLocaleString();
@@ -1020,6 +1013,7 @@ function renderLeetcode(data) {
 
 function renderCodeforces(data) {
   $("cfUser").textContent = `@${data.username}`;
+  $("cfCoverage").textContent = "Solve count from " + (data.submissionsFetched || 0).toLocaleString() + " recent submissions.";
   $("cfRating").textContent = (data.rating || 0).toLocaleString();
   $("cfRankTitle").textContent = data.rank ? data.rank.toUpperCase() : "UNRATED";
   $("cfMax").textContent = (data.maxRating || 0).toLocaleString();
@@ -1038,7 +1032,7 @@ function renderCodechef(data) {
   const starsContainer = $("ccStars");
   if (data.stars && data.stars > 0) {
     const starString = "★".repeat(data.stars);
-    starsContainer.innerHTML = `<span>${starString}</span> <span class="star-empty" style="color: var(--text-secondary); font-weight: 700; margin-left: 4px;">(${data.stars}★ Coder)</span>`;
+    starsContainer.innerHTML = `<span class="star-filled" aria-hidden="true">${starString}</span> <span>${data.stars}-star rating</span>`;
   } else {
     starsContainer.innerHTML = `<span class="star-empty">Unrated</span>`;
   }
@@ -1070,6 +1064,7 @@ function renderCodechef(data) {
 function renderGithub(data) {
   if (!data) return;
   $("ghUser").textContent = `@${data.username}`;
+  $("ghCoverage").textContent = data.activityAvailable === false ? "Contribution calendar currently unavailable." : "Daily contributions are available in the activity calendar.";
   $("ghStars").textContent = (data.totalStars || 0).toLocaleString();
   $("ghRepos").textContent = (data.publicRepos || 0).toLocaleString();
   $("ghFollowers").textContent = (data.followers || 0).toLocaleString();
@@ -1121,13 +1116,30 @@ function renderCombinedDashboard() {
     githubData?.activity || {}
   );
 
-  const { activeDays, streak, maxStreak } = activityStats(merged);
+  const { activeDays, streak } = activityStats(merged);
 
-  $("activeDaysSub").textContent = `${activeDays} active days logged`;
-  $("streak").textContent = streak > 0 ? `${streak} ${streak === 1 ? "day" : "days"}` : "0 days";
+  $("activeDaysSub").textContent = hasAnyData ? `${activeDays} active days recorded` : "Consistent practice days";
+  $("streak").textContent = hasAnyData ? `${streak} ${streak === 1 ? "day" : "days"}` : "—";
 
-  const totalSubs = Object.values(merged).reduce((a, b) => a + b, 0);
-  $("activityTotal").textContent = totalSubs.toLocaleString();
+  const source = $("activitySource").value;
+  const sources = {
+    all: [merged, "activity entries", "activity entry"],
+    leetcode: [leetcodeData?.activity || {}, "LeetCode submissions", "submission"],
+    codeforces: [codeforcesData?.activity || {}, "Codeforces submissions", "submission"],
+    codechef: [codechefData?.activity || {}, "CodeChef activity entries", "activity entry"],
+    github: [githubData?.activity || {}, "GitHub contributions", "contribution"]
+  };
+  const [displayed, activityLabel, unit] = sources[source] || sources.all;
+  const today = new Date();
+  const earliest = new Date(today);
+  earliest.setDate(today.getDate() - 364);
+  const end = formatDate(today);
+  const start = formatDate(earliest);
+  const visible = Object.fromEntries(Object.entries(displayed).filter(([date]) => date >= start && date <= end));
+  $("activityTotal").textContent = Object.values(visible).reduce((sum, count) => sum + count, 0).toLocaleString();
+  $("activityUnit").textContent = activityLabel;
+  $("activityAvailability").textContent = githubData?.activityAvailable === false ? "GitHub’s contribution calendar is unavailable. Refresh profiles to retry."
+    : source === "github" && !githubData ? "Connect and sync a GitHub profile to see its contributions." : "";
 
   // Calculate Consistency Score (0 - 100)
   if (hasAnyData) {
@@ -1137,13 +1149,13 @@ function renderCombinedDashboard() {
     );
     $("consistencyScore").textContent = `${rawScore} / 100`;
     $("consistencyGrade").textContent =
-      rawScore >= 85 ? "⚡ Elite Polyglot" : rawScore >= 60 ? "🔥 Consistent Solver" : "🚀 Active Developer";
+      rawScore >= 85 ? "Elite polyglot" : rawScore >= 60 ? "Consistent solver" : "Active developer";
   } else {
     $("consistencyScore").textContent = "—";
-    $("consistencyGrade").textContent = "Algorithm consistency";
+    $("consistencyGrade").textContent = "Based on coding activity";
   }
 
-  renderHeatmap(merged);
+  renderHeatmap(visible, unit);
 }
 
 function mergeActivity(...activityMaps) {
@@ -1207,7 +1219,7 @@ function activityStats(activity) {
 // Essential Feature #2: Coding Activity Heatmap
 // ==========================================================================
 
-function renderHeatmap(activity) {
+function renderHeatmap(activity, unit = "activity entry") {
   const container = document.getElementById('heatmap');
   if (!container) return;
   
@@ -1272,7 +1284,7 @@ function renderHeatmap(activity) {
     } else {
       cell.classList.add('l0');
     }
-    cell.title = `${key}: ${count} submission${count === 1 ? '' : 's'}`;
+    cell.title = `${key}: ${count} ${count === 1 ? unit : unit === "activity entry" ? "activity entries" : unit + "s"}`;
     container.appendChild(cell);
   }
   
@@ -1296,6 +1308,7 @@ function renderHeatmap(activity) {
   wrapper.appendChild(dayDiv.firstElementChild);
   wrapper.appendChild(container);
   scrollArea.appendChild(wrapper);
+  requestAnimationFrame(() => { scrollArea.scrollLeft = scrollArea.scrollWidth; });
 }
 
 
@@ -1313,13 +1326,20 @@ async function fetchUpcomingContests() {
     if (!res.ok) throw new Error("Contests unavailable");
     const data = await res.json();
     upcomingContests = data.contests || [];
+    window.CodeTrackCampus.updateContests(upcomingContests);
     renderUpcomingContests();
-  } catch (err) {
+  } catch {
     container.innerHTML = `
       <div class="contest-schedule-card loading-card">
-        <span>Could not load upcoming contests at this time.</span>
+        <span>Could not load upcoming contests.</span>
+        <button class="btn-outline btn-sm" type="button">Try again</button>
       </div>
     `;
+    container.querySelector("button").addEventListener("click", event => {
+      event.currentTarget.disabled = true;
+      event.currentTarget.textContent = "Loading…";
+      fetchUpcomingContests();
+    });
   }
 }
 
@@ -1348,7 +1368,9 @@ function renderUpcomingContests() {
     const diffMs = startTime.getTime() - Date.now();
     const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
     const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
-    const countdownStr = days > 0 ? `Starts in ${days}d ${hours}h` : `Starts in ${hours}h`;
+    const countdownStr = diffMs <= 0 ? "Started" : days > 0
+      ? `Starts in ${days}d ${hours}h`
+      : hours ? `Starts in ${hours}h` : "Starts within an hour";
 
     const iconSrc = c.platformCode === "CF" ? "assets/icons/codeforces.png" : c.platformCode === "CC" ? "assets/icons/codechef.png" : "assets/icons/leetcode.png";
     const tagBg = c.platformCode === "CF" ? "tag-cf" : c.platformCode === "CC" ? "tag-cc" : "lc-bg";
@@ -1363,7 +1385,7 @@ function renderUpcomingContests() {
           <h4 class="cs-name">${escapeHtml(c.name)}</h4>
         </div>
         <div class="cs-time-row">
-          <span>📅 ${timeFormatted}</span>
+          <time datetime="${startTime.toISOString()}">${timeFormatted}</time>
           <a href="${c.url}" target="_blank" rel="noreferrer" class="cs-register-btn">Register &rarr;</a>
         </div>
       </div>
@@ -1440,8 +1462,10 @@ function renderContests() {
   if (!filtered.length) {
     container.innerHTML = `
       <div class="empty-state">
-        <div class="empty-icon">🏆</div>
-        <p>No contest history found for the selected filter.</p>
+        <div class="empty-icon">${uiIcon("trophy")}</div>
+        <p>${currentContestFilter === "all"
+          ? "Sync a competitive programming profile to see past contests here."
+          : "No past contests for this platform."}</p>
       </div>
     `;
     return;
@@ -1506,23 +1530,30 @@ function updateShareCard() {
 
   $("shareSolved").textContent = totalSolved.toLocaleString();
   $("shareContests").textContent = totalContests.toLocaleString();
-  $("shareRank").textContent = "—";
+  const bestRank = combinedContests.reduce((best, contest) => {
+    const rank = Number(contest.rank);
+    return rank > 0 ? Math.min(best, rank) : best;
+  }, Infinity);
+  $("shareRank").textContent = Number.isFinite(bestRank) ? `#${bestRank.toLocaleString()}` : "—";
   $("shareStreak").textContent = `${streak} days`;
 }
 
-function copyShareSummary() {
-  const totalSolved = (leetcodeData?.totalSolved || 0) + (codeforcesData?.problemsSolvedFromFetchedSubmissions || 0) + (codechefData?.totalSolved || 0);
-  const text = `🚀 Check out my unified developer stats on CodeTrack!\n` +
-    `🎯 Total Problems Solved: ${totalSolved.toLocaleString()}\n` +
-    `🏆 Contests Participated: ${$("shareContests").textContent}\n` +
-    `🔥 Current Coding Streak: ${$("shareStreak").textContent}\n` +
-    `Benchmark your journey at: http://localhost:3000`;
+async function copyShareSummary() {
+  const url = new URL(window.location.pathname, window.location.origin);
+  const text = [
+    `${$("shareName").textContent} · CodeTrack`,
+    `Problems solved: ${$("shareSolved").textContent}`,
+    `Contests entered: ${$("shareContests").textContent}`,
+    `Current streak: ${$("shareStreak").textContent}`,
+    url.href
+  ].join("\n");
 
-  navigator.clipboard.writeText(text).then(() => {
-    alert("Profile summary copied to clipboard! Ready to share on LinkedIn or Twitter.");
-  }).catch(() => {
-    alert("Copied text:\n\n" + text);
-  });
+  try {
+    await navigator.clipboard.writeText(text);
+    $("shareCopyStatus").textContent = "Summary copied.";
+  } catch {
+    $("shareCopyStatus").textContent = "Clipboard unavailable. You can select and copy the card text.";
+  }
 }
 
 // Helpers

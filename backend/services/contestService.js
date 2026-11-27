@@ -100,7 +100,7 @@ export async function getUpcomingContests() {
             const startDate = c.contest_start_date_iso || c.contest_start_date;
             const startTimeMs = new Date(startDate).getTime();
             allContests.push({
-              id: `cc-${c.contest_code}`,
+              id: `cc-${c.contest_code.toLowerCase()}`,
               platform: "CodeChef",
               platformCode: "CC",
               name: c.contest_name,

@@ -33,7 +33,7 @@ export async function getCodeforces(handle) {
   const user = userArr[0];
 
   // Count unique problems with accepted submissions.
-  const solved = new Set();
+  const solved = new Map();
   const activity = {};
 
   for (const s of submissions) {
@@ -41,7 +41,10 @@ export async function getCodeforces(handle) {
     activity[day] = (activity[day] || 0) + 1;
 
     if (s.verdict === "OK" && s.problem?.contestId && s.problem?.index) {
-      solved.add(`${s.problem.contestId}-${s.problem.index}`);
+      const id = `${s.problem.contestId}-${s.problem.index}`;
+      if (!solved.has(id) || day < solved.get(id).day) {
+        solved.set(id, { id, day, tags: s.problem.tags || [], difficulty: s.problem.rating ?? null });
+      }
     }
   }
 
@@ -81,6 +84,7 @@ export async function getCodeforces(handle) {
     contestsParticipated: ratings.length,
     problemsSolvedFromFetchedSubmissions: solved.size,
     submissionsFetched: submissions.length,
+    solvedProblems: [...solved.values()],
     activity,
     contests: contests.slice(-20).reverse(),
     lastUpdated: new Date().toISOString()

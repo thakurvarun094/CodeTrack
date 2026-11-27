@@ -1,303 +1,187 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CodeTrack — Unified Coding Command Center & Analytics</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Track coding practice, contest performance, and GitHub contributions with CodeTrack.">
+  <title>CodeTrack — Your coding progress, together</title>
+  <link rel="icon" href="assets/codetrack.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <link rel="icon" type="image/png" href="assets/poseidon.png">
-  <!-- Supabase JS Client via CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="workspace.css">
+  <link rel="stylesheet" href="dashboard-polish.css">
+  <script defer src="script.js"></script>
+  <script defer src="campus-practice.js"></script>
+  <script defer src="college-directory.js"></script>
+  <script defer src="campus.js"></script>
 </head>
 <body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="icon-logo" viewBox="0 0 24 24"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></symbol><symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol><symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="icon-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol><symbol id="icon-platforms" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m8 9-3 3 3 3m8-6 3 3-3 3m-3-7-2 8"/></symbol><symbol id="icon-activity" viewBox="0 0 24 24"><path d="M3 17v4h18M8 15l4-6 4 2 5-7"/></symbol><symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-12 5h6"/></symbol><symbol id="icon-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 2.7 6.4M3 12V6m0 6h6m3-5v5l3 2"/></symbol><symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="icon-trophy" viewBox="0 0 24 24"><path d="M8 21h8m-4-4v4M7 4h10v6a5 5 0 0 1-10 0V4Zm0 2H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4"/></symbol><symbol id="icon-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-12h-7l1-8Z"/></symbol><symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2m3 5a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2"/></symbol><symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></symbol><symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol></svg>
 
-  <!-- =====================================================================
-       PAGE 1: LANDING & LOGIN PAGE (Initial View — No Dashboard Clutter)
-       ===================================================================== -->
   <div id="landingView">
-    <!-- Landing Top Bar -->
-    <header class="navbar">
-      <div class="nav-container">
-        <a href="#/" class="brand brand-btn" id="landingBrandLogo" title="CodeTrack">
-          <img src="assets/poseidon.png" alt="CodeTrack Logo" class="brand-logo-img">
-          <span>Code<span class="brand-accent">Track</span></span>
-        </a>
-
-        <nav class="nav-links">
-          <a href="#features-preview">Features</a>
-          <a href="#landingAuthBox">Sign In</a>
+    <a class="skip-link" href="#landing-main">Skip to content</a>
+    <header class="landing-header" id="top">
+      <div class="page-width landing-nav">
+        <a href="#/" class="brand" id="landingBrandLogo" aria-label="CodeTrack home"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-logo"/></svg></span><span>CodeTrack</span></a>
+        <nav aria-label="Main navigation" class="landing-links">
+          <a href="#features-preview">How it works</a>
+          <a href="#campus-preview">College Hub</a>
+          <a href="#product-preview">Preview</a>
         </nav>
-
         <div class="nav-actions">
-          <button class="nav-theme-toggle" id="navThemeToggleLanding" title="Toggle Dark/Light Mode" aria-label="Toggle theme">☀️</button>
-          <button id="navLoginTriggerBtn" class="btn-primary btn-sm">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
-            <span>Sign In / Enter</span>
-          </button>
-          <button id="navGoToDashboardBtn" class="btn-primary btn-sm" style="display: none;" title="Go to Dashboard">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-            <span>Go to Dashboard</span>
-          </button>
+          <button class="nav-theme-toggle" id="navThemeToggleLanding" type="button" aria-label="Switch to dark mode"><svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg></button>
+          <button id="navLoginTriggerBtn" class="btn-outline" type="button">Sign in <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></button>
+          <button id="navGoToDashboardBtn" class="btn-primary" type="button" style="display:none">Dashboard <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></button>
         </div>
       </div>
     </header>
 
-    <!-- Landing Hero with Prominent Sign In Card -->
-    <section class="landing-hero">
-      <div class="hero-bg-accent"></div>
-      <div class="hero-container">
-        <div class="hero-logo-box">
-          <img src="assets/poseidon.png" alt="CodeTrack Logo" class="hero-logo-img">
-        </div>
-
-        <h1 class="hero-title">
-          Track your coding journey across<br>
-          <span class="hero-gradient">LeetCode, Codeforces, CodeChef & GitHub</span>
-        </h1>
-
-        <p class="hero-desc">
-          Welcome to <strong>CodeTrack</strong>. Connect your profiles to benchmark solved problems across Easy, Medium, and Hard, analyze accurate contest rankings, monitor upcoming contest countdowns.
-        </p>
-
-        <!-- Prominent Login Card in Hero -->
-        <div class="landing-auth-card" id="landingAuthBox">
-          <!-- State A: Signed Out (Default) -->
-          <div id="landingSignedOutState">
-            <div class="auth-card-head">
-              <img src="assets/poseidon.png" alt="CodeTrack" class="brand-logo-img sm">
-              <div>
-                <h3>Sign In to Enter Dashboard</h3>
-                <p class="auth-sub">Sign in with your Google account to access your unified analytics</p>
-              </div>
-            </div>
-
-            <div class="auth-buttons-stack">
-              <!-- Google Sign In Notification / Status Banner -->
-              <div id="authNotice" class="auth-notice-box" style="display: none;"></div>
-
-              <!-- Google Sign In via Supabase -->
-              <button id="landingGoogleSignInBtn" class="btn-google-oauth" type="button">
-                <svg width="20" height="20" viewBox="0 0 24 24" id="googleGIcon">
+    <main id="landing-main" tabindex="-1">
+      <section class="landing-hero page-width" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h1 id="hero-title">Your coding progress, <em>together.</em></h1>
+          <p>See your practice, contest results, and open-source activity in one dashboard. Connect your coding profiles to see how your work adds up.</p>
+          <div id="landingAuthBox" class="landing-auth-card">
+            <div id="landingSignedOutState">
+              <div class="hero-actions">
+                <button class="btn-primary" id="landingGuestBtn" type="button">Try guest dashboard</button>
+                <button id="landingGoogleSignInBtn" class="btn-outline google-button" type="button"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
                   <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
                   <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
                   <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.04 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
                   <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
-                </svg>
-                <span id="googleBtnText">Continue with Google</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- State B: Already Signed In -->
-          <div id="landingSignedInState" style="display: none;">
-            <div class="auth-card-head">
-              <img id="landingUserAvatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=alexcoder" alt="Avatar" class="brand-logo-img sm" style="border-radius: 50%;">
-              <div>
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <h3 id="landingUserName">Welcome back</h3>
-                  <span class="tag-live" style="font-size: 10px; padding: 2px 7px;">Already Signed In</span>
-                </div>
-                <p class="auth-sub" id="landingUserEmail">user@example.com</p>
+                </svg><span id="googleBtnText">Continue with Google</span></button>
               </div>
+              <div id="authNotice" class="auth-notice-box" role="status" style="display:none"></div>
             </div>
-
-            <div class="auth-buttons-stack">
-              <button id="heroGoToDashboardBtn" class="btn-primary" type="button" style="width: 100%; justify-content: center; padding: 12px 18px; font-size: 14.5px; font-weight: 700; gap: 8px;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-                <span>Go to Main Dashboard</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-              </button>
-
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-subtle);">
-                <span style="font-size: 12px; color: var(--text-muted);">Session active</span>
-                <button id="landingSignOutBtn" type="button" class="btn-text-sm" style="color: var(--text-muted); cursor: pointer;">Sign Out / Switch Account</button>
+            <div id="landingSignedInState" style="display:none">
+              <div class="auth-user"><img id="landingUserAvatar" alt="" width="38" height="38"><div><strong id="landingUserName">Welcome back</strong><p id="landingUserEmail"></p></div></div>
+              <div class="hero-actions">
+                <button id="heroGoToDashboardBtn" class="btn-primary" type="button">Open dashboard <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></button>
+                <button id="landingSignOutBtn" class="btn-text-sm" type="button">Sign out</button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Supported Platforms Pills with Real Platform Icons -->
-        <div class="hero-platforms-bar">
-          <span class="bar-label">Connected Platforms:</span>
-          <div class="platform-pill"><img src="assets/icons/leetcode.png" alt="LeetCode" class="pill-icon-img"> LeetCode</div>
-          <div class="platform-pill"><img src="assets/icons/codeforces.png" alt="Codeforces" class="pill-icon-img"> Codeforces</div>
-          <div class="platform-pill"><img src="assets/icons/codechef.png" alt="CodeChef" class="pill-icon-img"> CodeChef</div>
-          <div class="platform-pill"><img src="assets/icons/github.png" alt="GitHub" class="pill-icon-img"> GitHub</div>
-        </div>
-
-        <!-- Floating Preview Showcase -->
-        <div class="hero-showcase">
-          <div class="showcase-card">
-            <div class="showcase-header">
-              <div class="showcase-title">
-                <span class="pulse-indicator"></span>
-                <span>Live Multi-Platform Data Stream</span>
-              </div>
-              <div class="showcase-tags">
-                <span class="tag-live">Active</span>
-                <span class="tag-status">4 Ecosystems Integrated</span>
-              </div>
+        <section class="product-preview" id="product-preview" aria-labelledby="preview-heading">
+          <div class="preview-top"><span class="preview-brand"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-logo"/></svg></span> CodeTrack</span><span class="sample-label"><span></span> Sample data</span></div>
+          <div class="preview-body">
+            <h2 id="preview-heading">Progress overview</h2>
+            <div class="preview-metrics">
+              <div><span>Problems solved</span><strong>684</strong></div>
+              <div><span>Contests</span><strong>28</strong></div>
+              <div><span>Current streak</span><strong>12 <small>days</small></strong></div>
             </div>
-
-            <div class="showcase-grid">
-              <div class="mini-stat-card">
-                <div class="mini-stat-icon lc-stat-box"><img src="assets/icons/leetcode.png" alt="LeetCode" class="stat-img-icon"></div>
-                <div>
-                  <div class="mini-stat-val">750+</div>
-                  <div class="mini-stat-label">LeetCode Solved</div>
-                </div>
-              </div>
-
-              <div class="mini-stat-card">
-                <div class="mini-stat-icon cf-stat-box"><img src="assets/icons/codeforces.png" alt="Codeforces" class="stat-img-icon"></div>
-                <div>
-                  <div class="mini-stat-val">3,384</div>
-                  <div class="mini-stat-label">Legendary GM</div>
-                </div>
-              </div>
-
-              <div class="mini-stat-card">
-                <div class="mini-stat-icon cc-stat-box"><img src="assets/icons/codechef.png" alt="CodeChef" class="stat-img-icon"></div>
-                <div>
-                  <div class="mini-stat-val">7★ Div 1</div>
-                  <div class="mini-stat-label">CodeChef Best #1</div>
-                </div>
-              </div>
-
-              <div class="mini-stat-card">
-                <div class="mini-stat-icon gh-stat-box"><img src="assets/icons/github.png" alt="GitHub" class="stat-img-icon"></div>
-                <div>
-                  <div class="mini-stat-val">260k+ ⭐</div>
-                  <div class="mini-stat-label">GitHub Stars</div>
-                </div>
-              </div>
+            <div class="preview-tabs" aria-label="Preview views" role="group"><button type="button" data-preview="activity" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#icon-activity"/></svg><span>Activity</span></button><button type="button" data-preview="platforms" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-platforms"/></svg><span>Platforms</span></button><button type="button" data-preview="calendar" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg><span>Contests</span></button></div>
+            <div class="preview-panel" data-preview-panel="activity">
+              <div class="preview-panel-head"><h3>Coding activity</h3>
+                <button class="preview-replay" id="replayPreview" type="button">Replay activity</button></div>
+              <div class="preview-months" aria-hidden="true"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span></div>
+              <div class="preview-heatmap" id="previewHeatmap" role="img" aria-label="Sample contribution calendar showing 20 weeks of coding activity"></div>
+              <div class="preview-panel-foot"><span>Last 20 weeks</span><span class="preview-legend" aria-hidden="true">Less <i></i><i></i><i></i><i></i> More</span></div>
+            </div>
+            <div class="preview-panel" data-preview-panel="platforms" hidden>
+              <div class="preview-panel-head"><h3>Platform breakdown</h3><span>4 profiles</span></div>
+              <ul class="preview-data-list"><li><img class="platform-icon platform-icon-leetcode" src="assets/icons/leetcode.png" alt="" width="21" height="21"><span>LeetCode</span><strong>348 solved</strong></li><li><img class="platform-icon platform-icon-codeforces" src="assets/icons/codeforces.png" alt="" width="21" height="21"><span>Codeforces</span><strong>1,612 rating</strong></li><li><img class="platform-icon platform-icon-codechef" src="assets/icons/codechef.png" alt="" width="21" height="21"><span>CodeChef</span><strong>1,486 rating</strong></li><li><img class="platform-icon platform-icon-github" src="assets/icons/github.png" alt="" width="21" height="21"><span>GitHub</span><strong>24 public repos</strong></li></ul>
+            </div>
+            <div class="preview-panel" data-preview-panel="calendar" hidden>
+              <div class="preview-panel-head"><h3>Upcoming contests</h3><span>3 events</span></div>
+              <ul class="preview-data-list">
+                <li><img class="platform-icon platform-icon-codeforces" src="assets/icons/codeforces.png" alt="" width="21" height="21"><span>Codeforces Round <small>Codeforces</small></span><strong>Nov 28</strong></li>
+                <li><img class="platform-icon platform-icon-leetcode" src="assets/icons/leetcode.png" alt="" width="21" height="21"><span>Weekly Contest <small>LeetCode</small></span><strong>Nov 29</strong></li>
+                <li><img class="platform-icon platform-icon-codechef" src="assets/icons/codechef.png" alt="" width="21" height="21"><span>Starters <small>CodeChef</small></span><strong>Dec 2</strong></li>
+              </ul>
             </div>
           </div>
-        </div>
+        </section>
+      </section>
+
+      <div class="page-width integrations">
+        <p>Track the platforms<br> you already use</p>
+        <ul aria-label="Supported platforms"><li><img class="platform-icon platform-icon-leetcode" src="assets/icons/leetcode.png" alt="" width="21" height="21">LeetCode</li><li><img class="platform-icon platform-icon-codeforces" src="assets/icons/codeforces.png" alt="" width="21" height="21">Codeforces</li><li><img class="platform-icon platform-icon-codechef" src="assets/icons/codechef.png" alt="" width="21" height="21">CodeChef</li><li><img class="platform-icon platform-icon-github" src="assets/icons/github.png" alt="" width="21" height="21">GitHub</li></ul>
       </div>
-    </section>
 
-    <!-- Landing Features Highlights Section -->
-    <section id="features-preview" class="site-section bg-soft">
-      <div class="section-container">
-        <div class="section-badge">WHY CODETRAK</div>
-        <h2 class="section-title">Everything you need to benchmark your growth</h2>
-        <p class="section-subtitle">
-          Stop switching between 4 different browser tabs. Get comprehensive problem-solving statistics, verified contest rankings, and real-time activity tracking in one intuitive place.
-        </p>
-
-        <div class="feature-grid">
-          <article class="feature-card">
-            <div class="feature-icon-wrapper">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-            </div>
-            <h3>Supabase Google Authentication</h3>
-            <p>Sign in seamlessly with Google via Supabase OAuth. Save your handles permanently so your dashboard is instantly ready on every visit.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon-wrapper">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-            </div>
-            <h3>Accurate Contest Ranking Algorithm</h3>
-            <p>Precisely extracts contest rank histories, rating deltas, official star categories (1★ to 7★), and official CodeChef division classifications (Div 1 through Div 4).</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon-wrapper">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
-            </div>
-            <h3>Smart Contest Calendar</h3>
-            <p>Aggregates upcoming contests from LeetCode, Codeforces, and CodeChef in one unified calendar with live countdowns and direct registration links.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon-wrapper">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-            </div>
-            <h3>AI Coding Coach & Topic Mastery</h3>
-            <p>Analyzes your solved problems, highlights weak algorithms (DP, Graphs, Trees), and suggests tailored problem sets to accelerate your rating climb.</p>
-          </article>
+      <section class="page-width features" id="features-preview" aria-labelledby="features-title">
+        <div class="features-intro">
+          <h2 id="features-title">How CodeTrack works</h2>
+          <a class="preview-link" href="#landingAuthBox">Get started <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
         </div>
-      </div>
-    </section>
+        <ol class="feature-list landing-steps">
+          <li><span aria-hidden="true">1</span><div><h3>Connect your profiles</h3><p>Add your LeetCode, Codeforces, CodeChef, or GitHub handle.</p></div></li>
+          <li><span aria-hidden="true">2</span><div><h3>See what’s changed</h3><p>Compare solves, ratings, and contributions, or filter the activity calendar by platform.</p></div></li>
+          <li><span aria-hidden="true">3</span><div><h3>Find your next contest</h3><p>Browse upcoming events and revisit results in your contest history.</p></div></li>
+        </ol>
+      </section>
 
-    <!-- Landing Footer -->
-    <footer class="site-footer">
-      <div class="footer-container">
-        <div class="footer-brand">
-          <div class="brand">
-            <img src="assets/poseidon.png" alt="CodeTrack" class="brand-logo-img">
-            <span>Code<span class="brand-accent">Track</span></span>
-          </div>
-          <p class="footer-tagline">
-            The ultimate competitive programming, interview prep, and open source tracker.
-          </p>
-        </div>
+      <section class="page-width landing-campus" id="campus-preview" aria-labelledby="campus-heading">
+        <header><h2 id="campus-heading">Practice with your campus.</h2><p>Find classmates, join a coding group, and keep track of campus contests.</p></header>
+        <ul aria-label="College Hub features">
+          <li><svg class="icon" aria-hidden="true"><use href="#icon-campus"/></svg><div><h3>Study groups</h3><p>Work through shared practice sheets and choose when to share your progress.</p></div></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#icon-trophy"/></svg><div><h3>Campus challenges</h3><p>Join a challenge organized by your coding club or compare campus standings.</p></div></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg><div><h3>Contest watchlist</h3><p>See which contests classmates plan to enter and add your own RSVP.</p></div></li>
+        </ul>
+      </section>
 
-        <div class="footer-links">
-          <a href="#features-preview">Features</a>
-          <a href="#landingAuthBox">Sign In</a>
+      <section class="page-width landing-faq" id="faq" aria-labelledby="faq-heading">
+        <div><h2 id="faq-heading">Frequently asked questions</h2></div>
+        <div class="landing-disclosures">
+          <details><summary>Can I start without an account?</summary><p>Yes. The guest dashboard opens with demo profiles. You can replace the handles to explore your own public activity.</p></details>
+          <details><summary>What does CodeTrack import?</summary><p>CodeTrack reads available public stats, activity, and contest results. The amount of history varies by platform.</p></details>
+          <details><summary>How do I join my campus?</summary><p>Sign in with Google, then choose your college in College Hub. You decide whether to appear in the directory and leaderboards.</p></details>
         </div>
+      </section>
 
-        <div class="footer-bottom">
-          <p>&copy; 2026 CodeTrack. Data provided via official public APIs, verified GraphQL endpoints, and Supabase Auth.</p>
-        </div>
+      <section class="page-width landing-invite"><div><h2>See your coding activity in one place.</h2></div>
+        <a class="btn-primary" href="#landingAuthBox" data-open-dashboard>Open guest dashboard <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+      </section>
+    </main>
+
+    <footer class="site-footer landing-footer">
+      <div class="page-width footer-container"><a href="#top" class="brand" ><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-logo"/></svg></span><span>CodeTrack</span></a><small>© 2026 CodeTrack</small>
+        <nav aria-label="Footer navigation"><a href="#features-preview">Features</a><a href="#landingAuthBox">Get started</a></nav>
       </div>
     </footer>
   </div>
 
-
-  <!-- =====================================================================
-       PAGE 2: FRESH DASHBOARD WEBPAGE (Only Shown After Login — No Intro!)
-       ===================================================================== -->
-  <div id="dashboardView" style="display: none;">
-    <!-- Dashboard Top Bar -->
-    <header class="navbar dashboard-navbar">
-      <div class="nav-container">
-        <a href="#/" class="brand brand-btn" id="dashBrandLogo" title="Back to Landing Page">
-          <img src="assets/poseidon.png" alt="CodeTrack" class="brand-logo-img">
-          <span>Code<span class="brand-accent">Track</span> <span class="badge-dash">Dashboard</span></span>
-        </a>
-
-        <nav class="nav-links">
-          <a href="#dash-overview">Overview</a>
-          <a href="#dash-platforms">Platforms</a>
-          <a href="#dash-heatmap">Activity Heatmap</a>
-          <a href="#dash-calendar">Contest Calendar</a>
-          <a href="#dash-history">Contest History</a>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-campus" viewBox="0 0 24 24"><path d="m3 9 9-5 9 5-9 5-9-5Zm4 3v5c3 2 7 2 10 0v-5m4-3v7"/></symbol>
+  </svg>
+  <div id="dashboardView" style="display:none">
+    <a class="skip-link" href="#dashboard-main">Skip to content</a>
+    <div class="dashboard-layout">
+      <aside class="dashboard-sidebar">
+        <a href="#/" class="brand" id="dashBrandLogo" aria-label="CodeTrack home"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-logo"/></svg></span><span>CodeTrack</span></a>
+        <nav aria-label="Dashboard" class="dashboard-nav">
+          <a href="#dash-overview" aria-current="location"><svg class="icon" aria-hidden="true"><use href="#icon-overview"/></svg> Analytics</a>
+          <a href="#dash-platforms"><svg class="icon" aria-hidden="true"><use href="#icon-platforms"/></svg> Platforms</a>
+          <a href="#dash-heatmap"><svg class="icon" aria-hidden="true"><use href="#icon-activity"/></svg> Activity</a>
+          <a href="#dash-calendar"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg> Calendar</a>
+          <a href="#dash-history"><svg class="icon" aria-hidden="true"><use href="#icon-history"/></svg> History</a>
+          <a href="#dash-campus"><svg class="icon" aria-hidden="true"><use href="#icon-campus"/></svg> College Hub</a>
         </nav>
+      </aside>
 
-        <div class="nav-actions">
-          <button class="nav-theme-toggle" id="navThemeToggleDash" title="Toggle Dark/Light Mode" aria-label="Toggle theme">☀️</button>
-          <button id="openShareModalBtn" class="btn-outline btn-sm" title="Share profile card">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
-            <span>Share</span>
-          </button>
-
-          <div class="user-nav-pill">
-            <img id="dashUserAvatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=alexcoder" alt="Avatar" class="nav-avatar">
-            <span id="dashUserName" class="nav-user-name">Alex Coder</span>
-            <button id="dashSignOutBtn" class="btn-text-sm" title="Sign out and return to landing page">Sign Out</button>
+      <div class="dashboard-content">
+        <header class="dashboard-toolbar">
+          <span class="workspace-label">Workspace</span>
+          <div class="nav-actions">
+            <button class="nav-theme-toggle" id="navThemeToggleDash" type="button" aria-label="Switch to dark mode"><svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg></button>
+            <button id="openShareModalBtn" class="btn-outline btn-sm" type="button">Share profile</button>
+            <div class="user-nav-pill"><img id="dashUserAvatar" alt="" width="30" height="30"><span id="dashUserName"></span><button id="dashSignOutBtn" class="btn-text-sm" type="button">Sign out</button></div>
           </div>
-        </div>
-      </div>
-    </header>
-
-    <!-- Main Dashboard Command Center -->
-    <main class="tracker-main">
-      <div class="section-container">
+        </header>
+    <main class="tracker-main" id="dashboard-main" tabindex="-1">
+      <div class="dashboard-main-inner">
+        <header class="dashboard-heading"><h1>Progress overview</h1><p>Track your practice, platform stats, and contest results.</p></header>
 
         <!-- Compressed Coding Command Center Strip -->
-        <div class="command-center-compressed-bar" id="commandCenterCompressed" style="display: none;" title="Click to edit connected platforms">
+        <div class="command-center-compressed-bar" id="commandCenterCompressed" style="display: none;">
           <div class="ccc-bar-left">
-            <div class="ccc-icon-badge" title="Coding Command Center">⚡</div>
+            <span class="ccc-icon-badge"><svg class="icon" aria-hidden="true"><use href="#icon-link"/></svg></span>
             <div class="ccc-info">
               <div class="ccc-header-line">
-                <span class="ccc-badge">CODING COMMAND CENTER</span>
                 <span class="ccc-title">Connected Platforms</span>
               </div>
               <div class="ccc-pills" id="cccPlatformPills">
@@ -308,7 +192,7 @@
           <div class="ccc-bar-right">
             <button id="expandCommandCenterBtn" type="button" class="btn-outline btn-sm ccc-expand-btn" title="Edit handles or link new platforms">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-              <span>Edit Details</span>
+              <span>Edit handles</span>
             </button>
             <button id="quickSyncBtn" type="button" class="btn-primary btn-sm ccc-sync-btn" title="Re-sync platform data">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
@@ -321,100 +205,87 @@
         <div class="tracker-header-card" id="dash-connect">
           <div class="tracker-header-top-row">
             <div class="tracker-header-info">
-              <div class="section-badge">CODING COMMAND CENTER</div>
-              <h2>Connected Coding Platforms</h2>
+              <h2>Connect your profiles</h2>
               <p class="tracker-sub">
-                Link your coding platforms without hassle. Paste full profile URLs or usernames to sync real-time statistics.
+                Add a handle or profile URL for any platform you use.
               </p>
             </div>
-            <button id="collapseCommandCenterBtn" type="button" class="btn-outline btn-sm ccc-minimize-btn" title="Compress Coding Command Center">
+            <button id="collapseCommandCenterBtn" type="button" class="btn-outline btn-sm ccc-minimize-btn" title="Collapse profile editor">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="10" y1="14" x2="3" y2="21"></line></svg>
-              <span>Compress to Icon</span>
+              <span>Collapse</span>
             </button>
           </div>
 
-          <!-- Quick Connect Bar -->
-          <div class="fast-connect-bar">
-            <div class="fast-connect-left">
-              <span class="fast-connect-title">⚡ Quick Actions:</span>
-            </div>
-            <div>
-              <button type="button" class="preset-btn btn-clear" id="presetClear">Clear Handles</button>
-            </div>
-          </div>
-
-          <div class="connect-form">
+          <form class="connect-form" id="profileForm">
             <div class="input-grid-4">
               <div class="form-group">
                 <label for="leetcodeUser">
-                  <img src="assets/icons/leetcode.png" alt="LeetCode" class="input-icon-img"> LeetCode
-                  <span class="platform-link-status" id="lcLinkStatus">Not Linked</span>
+                  <img src="assets/icons/leetcode.png" alt="" class="input-icon-img"> LeetCode
+                  <span class="platform-link-status" id="lcLinkStatus">Optional</span>
                 </label>
                 <input id="leetcodeUser" type="text" placeholder="Handle or profile URL" autocomplete="off" spellcheck="false">
               </div>
 
               <div class="form-group">
                 <label for="codeforcesUser">
-                  <img src="assets/icons/codeforces.png" alt="Codeforces" class="input-icon-img"> Codeforces
-                  <span class="platform-link-status" id="cfLinkStatus">Not Linked</span>
+                  <img src="assets/icons/codeforces.png" alt="" class="input-icon-img"> Codeforces
+                  <span class="platform-link-status" id="cfLinkStatus">Optional</span>
                 </label>
                 <input id="codeforcesUser" type="text" placeholder="Handle or profile URL" autocomplete="off" spellcheck="false">
               </div>
 
               <div class="form-group">
                 <label for="codechefUser">
-                  <img src="assets/icons/codechef.png" alt="CodeChef" class="input-icon-img"> CodeChef
-                  <span class="platform-link-status" id="ccLinkStatus">Not Linked</span>
+                  <img src="assets/icons/codechef.png" alt="" class="input-icon-img"> CodeChef
+                  <span class="platform-link-status" id="ccLinkStatus">Optional</span>
                 </label>
                 <input id="codechefUser" type="text" placeholder="Handle or profile URL" autocomplete="off" spellcheck="false">
               </div>
 
               <div class="form-group">
                 <label for="githubUser">
-                  <img src="assets/icons/github.png" alt="GitHub" class="input-icon-img"> GitHub
-                  <span class="platform-link-status" id="ghLinkStatus">Not Linked</span>
+                  <img src="assets/icons/github.png" alt="" class="input-icon-img"> GitHub
+                  <span class="platform-link-status" id="ghLinkStatus">Optional</span>
                 </label>
                 <input id="githubUser" type="text" placeholder="Username or profile URL" autocomplete="off" spellcheck="false">
               </div>
             </div>
 
             <div class="connect-helper-row">
-              <span class="connect-helper-text">💡 <strong>Smart Link:</strong> Paste any full profile URL (e.g. <code>leetcode.com/u/neal_wu</code>) and CodeTrack will auto-extract the handle. Handles are permanently remembered.</span>
               <div class="save-handle-pill" id="handleSaveIndicator">
                 <span id="saveStatusDot"></span>
-                <span id="saveStatusText">Handles auto-saved</span>
+                <span id="saveStatusText">Handles saved on this device</span>
               </div>
             </div>
 
             <div class="action-row">
-              <button id="loadBtn" class="btn-primary btn-block">
-                <span id="btnIcon">⚡</span>
-                <span id="btnText">Sync & Load Real Data</span>
+              <button type="button" class="btn-text-sm" id="presetClear">Clear handles</button>
+              <button id="loadBtn" class="btn-primary" type="submit">
+                <svg class="icon" aria-hidden="true"><use href="#icon-bolt"/></svg>
+                <span id="btnText">Sync profiles</span>
               </button>
             </div>
-
-            <div id="statusBanner" class="status-banner" style="display: none;">
-              <span id="statusText"></span>
-            </div>
-          </div>
+          </form>
         </div>
+
+        <div id="statusBanner" class="status-banner" role="status" style="display:none"><span id="statusText"></span></div>
 
         <!-- Essential Feature #1: Unified Coding Dashboard Overview -->
         <section class="overview-section" id="dash-overview">
           <div class="overview-grid-4">
             <article class="overview-card">
               <div class="overview-header">
-                <span class="overview-label">Total Solved</span>
-                <span class="overview-icon">🎯</span>
+                <span class="overview-label">Problems solved</span>
+                <span class="overview-icon"><svg class="icon" aria-hidden="true"><use href="#icon-target"/></svg></span>
               </div>
               <strong class="overview-value" id="totalSolved">—</strong>
-              <span class="overview-desc" id="totalSolvedSub">Across LC, CF & CC</span>
+              <span class="overview-desc" id="totalSolvedSub">Across coding platforms</span>
             </article>
 
             <article class="overview-card">
               <div class="overview-header">
-                <span class="overview-label">Contests Participated</span>
-                <span class="overview-icon">🏆</span>
+                <span class="overview-label">Contests entered</span>
+                <span class="overview-icon"><svg class="icon" aria-hidden="true"><use href="#icon-trophy"/></svg></span>
               </div>
               <strong class="overview-value" id="contests">—</strong>
               <span class="overview-desc" id="contestsSub">Rated contests completed</span>
@@ -422,8 +293,8 @@
 
             <article class="overview-card">
               <div class="overview-header">
-                <span class="overview-label">Active Streak</span>
-                <span class="overview-icon">🔥</span>
+                <span class="overview-label">Active streak</span>
+                <span class="overview-icon"><svg class="icon" aria-hidden="true"><use href="#icon-activity"/></svg></span>
               </div>
               <strong class="overview-value" id="streak">—</strong>
               <span class="overview-desc" id="activeDaysSub">Consistent practice days</span>
@@ -431,11 +302,11 @@
 
             <article class="overview-card highlight-card">
               <div class="overview-header">
-                <span class="overview-label">Consistency Score</span>
-                <span class="overview-icon">⚡</span>
+                <span class="overview-label">Consistency score</span>
+                <span class="overview-icon"><svg class="icon" aria-hidden="true"><use href="#icon-bolt"/></svg></span>
               </div>
               <strong class="overview-value" id="consistencyScore">—</strong>
-              <span class="overview-desc" id="consistencyGrade">Algorithm consistency</span>
+              <span class="overview-desc" id="consistencyGrade">Based on coding activity</span>
             </article>
           </div>
         </section>
@@ -445,12 +316,11 @@
         <section class="platforms-dashboard-section" id="dash-platforms">
           <div class="section-title-row">
             <div>
-              <span class="section-badge">INDIVIDUAL PROFILES</span>
-              <h3>Platform Breakdown</h3>
+              <h2>Platform breakdown</h2>
             </div>
             <button id="refreshPlatformsBtn" class="btn-outline btn-sm">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-              <span>Manual Refresh</span>
+              <span>Refresh</span>
             </button>
           </div>
 
@@ -459,13 +329,13 @@
             <article class="platform-card" id="cardLeetcode">
               <div class="platform-card-header">
                 <div class="platform-badge lc-badge">
-                  <img src="assets/icons/leetcode.png" alt="LeetCode" class="platform-badge-img">
+                  <img src="assets/icons/leetcode.png" alt="" class="platform-badge-img">
                 </div>
                 <div class="platform-title-info">
-                  <h4>LeetCode</h4>
+                  <h3>LeetCode</h3>
                   <p id="lcUser" class="platform-user-handle">Not connected</p>
                 </div>
-                <a id="lcLink" href="https://leetcode.com" target="_blank" rel="noreferrer" class="profile-link-btn" title="Open LeetCode Profile">
+                <a id="lcLink" href="https://leetcode.com" target="_blank" rel="noreferrer" class="profile-link-btn" title="Open LeetCode Profile" aria-label="Open LeetCode Profile">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                 </a>
               </div>
@@ -490,6 +360,7 @@
                 </div>
               </div>
 
+              <div class="platform-card-note" id="lcCoverage">Connect a profile to see its stats.</div>
               <div class="platform-meta-grid">
                 <div class="meta-item">
                   <span class="meta-label">Rating</span>
@@ -510,13 +381,13 @@
             <article class="platform-card" id="cardCodeforces">
               <div class="platform-card-header">
                 <div class="platform-badge cf-badge">
-                  <img src="assets/icons/codeforces.png" alt="Codeforces" class="platform-badge-img">
+                  <img src="assets/icons/codeforces.png" alt="" class="platform-badge-img">
                 </div>
                 <div class="platform-title-info">
-                  <h4>Codeforces</h4>
+                  <h3>Codeforces</h3>
                   <p id="cfUser" class="platform-user-handle">Not connected</p>
                 </div>
-                <a id="cfLink" href="https://codeforces.com" target="_blank" rel="noreferrer" class="profile-link-btn" title="Open Codeforces Profile">
+                <a id="cfLink" href="https://codeforces.com" target="_blank" rel="noreferrer" class="profile-link-btn" title="Open Codeforces Profile" aria-label="Open Codeforces Profile">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                 </a>
               </div>
@@ -533,6 +404,7 @@
                 </div>
               </div>
 
+              <div class="platform-card-note" id="cfCoverage">Connect a profile to see its stats.</div>
               <div class="platform-meta-grid">
                 <div class="meta-item">
                   <span class="meta-label">Rank Title</span>
@@ -553,13 +425,13 @@
             <article class="platform-card" id="cardCodechef">
               <div class="platform-card-header">
                 <div class="platform-badge cc-badge">
-                  <img src="assets/icons/codechef.png" alt="CodeChef" class="platform-badge-img">
+                  <img src="assets/icons/codechef.png" alt="" class="platform-badge-img">
                 </div>
                 <div class="platform-title-info">
-                  <h4>CodeChef</h4>
+                  <h3>CodeChef</h3>
                   <p id="ccUser" class="platform-user-handle">Not connected</p>
                 </div>
-                <a id="ccLink" href="https://codechef.com" target="_blank" rel="noreferrer" class="profile-link-btn" title="Open CodeChef Profile">
+                <a id="ccLink" href="https://codechef.com" target="_blank" rel="noreferrer" class="profile-link-btn" title="Open CodeChef Profile" aria-label="Open CodeChef Profile">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                 </a>
               </div>
@@ -591,7 +463,7 @@
                   <span class="meta-val" id="ccContests">—</span>
                 </div>
                 <div class="meta-item">
-                  <span class="meta-label">Total Solved</span>
+                  <span class="meta-label">Problems solved</span>
                   <span class="meta-val" id="ccSolved">—</span>
                 </div>
               </div>
@@ -601,13 +473,13 @@
             <article class="platform-card" id="cardGithub">
               <div class="platform-card-header">
                 <div class="platform-badge gh-badge">
-                  <img src="assets/icons/github.png" alt="GitHub" class="platform-badge-img">
+                  <img src="assets/icons/github.png" alt="" class="platform-badge-img">
                 </div>
                 <div class="platform-title-info">
-                  <h4>GitHub</h4>
+                  <h3>GitHub</h3>
                   <p id="ghUser" class="platform-user-handle">Not connected</p>
                 </div>
-                <a id="ghLink" href="https://github.com" target="_blank" rel="noreferrer" class="profile-link-btn" title="Open GitHub Profile">
+                <a id="ghLink" href="https://github.com" target="_blank" rel="noreferrer" class="profile-link-btn" title="Open GitHub Profile" aria-label="Open GitHub Profile">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                 </a>
               </div>
@@ -621,6 +493,7 @@
                 <span class="lang-tag">No repos loaded</span>
               </div>
 
+              <div class="platform-card-note" id="ghCoverage">Connect a profile to see its stats.</div>
               <div class="platform-meta-grid">
                 <div class="meta-item">
                   <span class="meta-label">Public Repos</span>
@@ -641,19 +514,19 @@
 
         <!-- Essential Feature #2: Coding Activity Heatmap -->
         <section id="dash-heatmap" class="heatmap-section">
+          <div class="workspace-fields activity-source"><label>Activity source<select id="activitySource"><option value="all">All platforms</option><option value="leetcode">LeetCode submissions</option><option value="codeforces">Codeforces submissions</option><option value="codechef">CodeChef activity</option><option value="github">GitHub contributions</option></select></label><p id="activityAvailability" class="workspace-notice" role="status"></p></div>
           <div class="section-title-row">
             <div>
-              <span class="section-badge">CONSISTENCY CALENDAR</span>
-              <h3>Unified 365-Day Activity Heatmap</h3>
+              <h2>Coding activity</h2>
             </div>
             <div class="heatmap-stats-pill">
-              <span id="activityTotal">0</span> total submissions logged
+              <span id="activityTotal">0</span> <span id="activityUnit">activity entries</span>
             </div>
           </div>
 
           <div class="heatmap-card">
             <div class="heatmap-legend-bar">
-              <span class="legend-title">Combined Platform Submissions, Repos & Contest Dates</span>
+              <span class="legend-title">Submissions, repositories, and contest activity</span>
               <div class="heatmap-legend">
                 <span>Less</span>
                 <i class="cell l0"></i>
@@ -664,9 +537,10 @@
                 <span>More</span>
               </div>
             </div>
-            <div class="heatmap-scroll-area">
+            <div class="heatmap-scroll-area" tabindex="0" role="region" aria-label="Activity calendar by day. Scroll left to see older dates.">
               <div id="heatmap" class="heatmap"></div>
             </div>
+            <p class="heatmap-scroll-hint">Scroll left to see older activity</p>
           </div>
         </section>
 
@@ -674,16 +548,14 @@
         <section id="dash-calendar" class="site-section-inline">
           <div class="section-title-row">
             <div>
-              <span class="section-badge">SCHEDULE & REGISTRATION</span>
-              <h3>Smart Contest Calendar</h3>
+              <h2>Upcoming contests</h2>
             </div>
-            <span class="badge-pill-light">Upcoming Contests</span>
           </div>
 
-          <div class="upcoming-calendar-grid" id="upcomingContestsGrid">
+          <div class="upcoming-calendar-grid" id="upcomingContestsGrid" aria-live="polite">
             <div class="contest-schedule-card loading-card">
-              <div class="pulse-indicator"></div>
-              <span>Fetching live upcoming contests from LeetCode, Codeforces & CodeChef...</span>
+              
+              <span>Loading upcoming contests…</span>
             </div>
           </div>
         </section>
@@ -692,78 +564,47 @@
         <section id="dash-history" class="contests-section">
           <div class="section-title-row">
             <div>
-              <span class="section-badge">COMPETITIVE PROGRAMMING</span>
-              <h3>Historical Contest Performance</h3>
+              <h2>Contest history</h2>
             </div>
             <div class="contest-filter-tabs">
-              <button class="filter-tab active" data-filter="all">All Platforms</button>
-              <button class="filter-tab" data-filter="codeforces">Codeforces</button>
-              <button class="filter-tab" data-filter="codechef">CodeChef</button>
-              <button class="filter-tab" data-filter="leetcode">LeetCode</button>
+              <button class="filter-tab active" type="button" aria-pressed="true" data-filter="all">All Platforms</button>
+              <button class="filter-tab" type="button" aria-pressed="false" data-filter="codeforces">Codeforces</button>
+              <button class="filter-tab" type="button" aria-pressed="false" data-filter="codechef">CodeChef</button>
+              <button class="filter-tab" type="button" aria-pressed="false" data-filter="leetcode">LeetCode</button>
             </div>
           </div>
 
           <div class="contest-card-wrapper">
             <div id="contestList" class="contest-list">
               <div class="empty-state">
-                <div class="empty-icon">🏆</div>
-                <p>Load your Codeforces or CodeChef profiles above to view verified contest rankings and rating trajectories.</p>
+                <div class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#icon-trophy"/></svg></div>
+                <p>Sync a competitive programming profile to see past contests here.</p>
               </div>
             </div>
           </div>
         </section>
 
+        <section id="dash-campus" class="workspace-section" aria-label="College Hub"></section>
       </div>
     </main>
 
-    <!-- Dashboard Footer -->
-    <footer class="site-footer">
-      <div class="footer-container">
-        <div class="footer-brand">
-          <div class="brand">
-            <img src="assets/poseidon.png" alt="CodeTrack" class="brand-logo-img">
-            <span>Code<span class="brand-accent">Track</span></span>
-          </div>
-          <p class="footer-tagline">
-            Active Developer Dashboard &bull; LeetCode, Codeforces, CodeChef & GitHub
-          </p>
-        </div>
-
-        <div class="footer-links">
-          <a href="#dash-overview">Overview</a>
-          <a href="#dash-platforms">Platforms</a>
-          <a href="#dash-heatmap">Activity Heatmap</a>
-          <a href="#dash-calendar">Contest Calendar</a>
-          <a href="#dash-history">Contest History</a>
-        </div>
-
-        <div class="footer-bottom">
-          <p>&copy; 2026 CodeTrack. Data provided via official public APIs, verified GraphQL endpoints, and Supabase Auth.</p>
-        </div>
+        <footer class="dashboard-footer">© 2026 CodeTrack</footer>
       </div>
-    </footer>
+    </div>
   </div>
 
-
-  <!-- =====================================================================
-       SHARED MODALS (Share Profile & Supabase Auth)
-       ===================================================================== -->
-
   <!-- Shareable Profile Modal -->
-  <div id="shareModal" class="modal-overlay" style="display: none;">
+  <dialog id="shareModal" class="share-modal" aria-labelledby="share-title">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>Shareable Coding Profile</h3>
-        <button id="closeShareModalBtn" class="modal-close-btn">&times;</button>
+        <h2 id="share-title">Share your profile</h2>
+        <button id="closeShareModalBtn" class="modal-close-btn" type="button" aria-label="Close share profile">&times;</button>
       </div>
 
       <div class="share-card-preview" id="shareCardPreview">
         <div class="share-top-row">
-          <div class="brand">
-            <img src="assets/poseidon.png" alt="CodeTrack" class="brand-logo-img sm">
-            <span>Code<span class="brand-accent">Track</span></span>
-          </div>
-          <span class="share-tag">Developer Analytics Card</span>
+          <span class="preview-brand"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-logo"/></svg></span> CodeTrack</span>
+          
         </div>
 
         <div class="share-user-info">
@@ -773,7 +614,7 @@
 
         <div class="share-stats-grid">
           <div class="share-stat">
-            <span class="slabel">Total Solved</span>
+            <span class="slabel">Problems solved</span>
             <strong class="sval" id="shareSolved">0</strong>
           </div>
           <div class="share-stat">
@@ -791,25 +632,17 @@
         </div>
 
         <div class="share-footer-row">
-          <span>Tracked with CodeTrack &bull; http://localhost:3000</span>
-          <span>Verified Platform Data</span>
+          <span>Tracked with CodeTrack</span>
+          
         </div>
       </div>
 
+      <p id="shareCopyStatus" class="share-copy-status" role="status"></p>
       <div class="modal-actions">
-        <button id="copyShareTextBtn" class="btn-primary btn-sm">Copy Share Link & Summary</button>
+        <button id="copyShareTextBtn" class="btn-primary btn-sm">Copy summary</button>
         <button id="closeShareModalBtn2" class="btn-secondary btn-sm">Close</button>
       </div>
     </div>
-  </div>
-
-  <!-- Floating Command Center Icon Button for quick access when compressed -->
-  <button id="fabCommandCenter" class="fab-command-center" type="button" title="Coding Command Center — Edit Handles" aria-label="Coding Command Center">
-    <span class="fab-icon">⚡</span>
-    <span class="fab-label">Command Center</span>
-  </button>
-
-  <button id="darkModeToggle" class="dark-mode-toggle" title="Toggle Dark Mode">☀️</button>
-  <script src="script.js"></script>
+  </dialog>
 </body>
 </html>

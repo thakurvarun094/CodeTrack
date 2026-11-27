@@ -50,6 +50,11 @@ export async function getLeetcode(username) {
         titleSlug
         timestamp
       }
+      userContestRankingHistory(username: $username) {
+        attended
+        ranking
+        contest { title startTime }
+      }
       userContestRanking(username: $username) {
         attendedContestsCount
         rating
@@ -103,6 +108,14 @@ export async function getLeetcode(username) {
     totalParticipants: contest?.totalParticipants ?? null,
     activity,
     recentSubmissions: data.recentAcSubmissionList || [],
+    contests: (data.userContestRankingHistory || [])
+      .filter(row => row.attended && row.contest?.title && Number.isFinite(row.contest.startTime) && row.contest.startTime > 0)
+      .slice(-80)
+      .map(row => ({
+        slug: row.contest.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+        rank: row.ranking,
+        date: new Date(row.contest.startTime * 1000).toISOString()
+      })),
     lastUpdated: new Date().toISOString()
   };
 }

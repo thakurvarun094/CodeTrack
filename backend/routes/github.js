@@ -15,7 +15,8 @@ router.get("/:username", async (req, res) => {
     }
 
     const data = await getGithub(username);
-    setCache(res, 600);
+    if (data.activityAvailable) setCache(res, 600);
+    else noCache(res);
     res.json(data);
   } catch (error) {
     noCache(res);

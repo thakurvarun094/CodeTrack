@@ -1,0 +1,57 @@
+.workspace-section { margin-top: 36px; scroll-margin-top: 20px; }
+.workspace-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.workspace-heading h2 { font-size: 1.26rem; letter-spacing: -.025em; }
+.workspace-heading p, .workspace-panel p { color: var(--muted); }
+.workspace-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+.workspace-panel { padding: clamp(14px, 2vw, 24px); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow-wrap: anywhere; }
+.workspace-panel h3 { font-size: .96rem; margin: 19px 0 7px; }
+.workspace-panel h3:first-child { margin-top: 0; }
+.workspace-panel :is(input, select) { min-width: 0; color-scheme: light; }
+[data-theme="dark"] .workspace-panel :is(input, select), [data-theme="dark"] .activity-source select { color-scheme: dark; }
+.workspace-notice { margin-bottom: 12px; color: var(--accent); font-weight: 700; }
+.workspace-notice:empty { display: none; }
+.workspace-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 12px; margin: 0 0 14px; }
+.workspace-fields label { display: grid; gap: 5px; color: var(--muted); font-size: .82rem; font-weight: 750; flex: 1 1 130px; min-width: 0; }
+.workspace-fields :is(input:not([type="checkbox"]), select) { width: 100%; height: 42px; border: 1px solid var(--line); background: var(--page); color: var(--ink); border-radius: 8px; padding: 7px 9px; font: inherit; }
+.workspace-fields button { flex: 0 1 auto; }
+.workspace-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.workspace-actions a, .workspace-panel a { color: var(--accent); text-underline-offset: 3px; }
+.workspace-actions a { padding: 5px; }
+.workspace-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 16px; }
+.workspace-stats > div { padding: 12px; }
+.workspace-stats > div + div { border-left: 1px solid var(--line); }
+.workspace-stats strong { display: block; font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+.workspace-stats span { display: block; color: var(--muted); font-size: .82rem; }
+.workspace-split { display: grid; grid-template-columns: 3fr 2fr; gap: 22px; }
+.workspace-rows { margin: 8px 0; padding: 0; list-style: none; }
+.workspace-row { display: flex; justify-content: space-between; align-items: center; gap: 8px 14px; padding: 11px 0; border-top: 1px solid var(--line); }
+.workspace-row-main { min-width: 0; }
+.workspace-row h4 { font-size: .96rem; display: inline; }
+.workspace-row p { margin-top: 3px; }
+.workspace-row small { display: block; color: var(--muted); }
+.workspace-row .workspace-actions { flex: 0 1 auto; justify-content: flex-end; }
+.workspace-disclosure { border-top: 1px solid var(--line); padding-top: 10px; }
+.workspace-disclosure summary { cursor: pointer; font-weight: 750; }
+.workspace-disclosure form { margin-top: 12px; }
+.workspace-panel .workspace-choice { display: flex; align-items: center; gap: 6px; min-height: 36px; }
+.workspace-choice input { accent-color: var(--accent); }
+.activity-source { align-items: center; margin-bottom: 9px; }
+.activity-source label { flex: 0 1 205px; }
+.activity-source p { margin: 0; }
+@media (max-width: 740px) {
+  .workspace-split { grid-template-columns: 1fr; gap: 13px; }
+  .workspace-row { align-items: flex-start; flex-wrap: wrap; }
+  .workspace-row .workspace-actions { justify-content: flex-start; }
+}
+@media (max-width: 520px) {
+  .dashboard-nav { display: flex; overflow-x: auto; gap: 5px; }
+  .dashboard-nav a { padding-inline: 8px; white-space: nowrap; }
+}
+
+.college-directory { flex: 1 0 100%; min-width: 0; margin: 8px 0 12px; }
+.college-directory .workspace-fields { margin-bottom: 8px; }
+.workspace-fields .college-matches, .college-matches { display: grid; gap: 5px; color: var(--muted); font-size: .82rem; font-weight: 750; }
+.college-matches select { width: 100%; height: 42px; border: 1px solid var(--line); background: var(--page); color: var(--ink); border-radius: 8px; padding: 7px 9px; font: inherit; text-overflow: ellipsis; }
+.college-paging { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; margin-top: 8px; }
+.college-paging p { color: var(--muted); font-size: .82rem; text-align: center; }
+.college-directory [data-college-picked]:not(:empty) { margin-top: 8px; font-weight: 750; }

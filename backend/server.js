@@ -8,6 +8,7 @@ import leetcodeRouter from "./routes/leetcode.js";
 import codechefRouter from "./routes/codechef.js";
 import githubRouter from "./routes/github.js";
 import contestsRouter from "./routes/contests.js";
+import campusRouter from "./routes/campus.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -48,6 +49,7 @@ app.use("/api/leetcode", leetcodeRouter);
 app.use("/api/codechef", codechefRouter);
 app.use("/api/github", githubRouter);
 app.use("/api/contests", contestsRouter);
+app.use("/api/campus", campusRouter);
 
 app.use(express.static(frontendPath));
 

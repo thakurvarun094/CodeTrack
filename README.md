@@ -1,41 +1,23 @@
-# CodeTrack — Unified Coding Command Center & Analytics
+# CodeTrack
 
-A developer analytics dashboard powered by **Node.js, Express, and Supabase Authentication**.
+CodeTrack combines coding activity, contest results, and GitHub contributions in one dashboard.
 
-Track and benchmark your competitive programming and software engineering progress across **LeetCode**, **Codeforces**, **CodeChef**, and **GitHub** in one unified place.
+## Run locally
 
----
+Run `npm install` and `npm start`, then open `http://localhost:3000` and select **Try guest dashboard**. Guest handles stay in the browser. The homepage includes an animated sample activity calendar.
 
-## Key Features
+## Workspace
 
-### Authentication & Profile Persistence
-- **Google OAuth via Supabase**: Sign in with Google to securely store and sync your coding handles across devices.
-- **Persistent Handles**: User handles for LeetCode, Codeforces, CodeChef, and GitHub are automatically saved and restored across sessions.
+- **Analytics** shows platform stats, activity by source, rated contests, and a shareable progress summary. Problem-level history is partial. Codeforces fetches up to 1,000 recent submissions and LeetCode exposes up to 20 recent accepted submissions for matching campus practice problems.
+- **College Hub** provides a college directory, opt-in leaderboards, challenges, groups, contest watchlists, and inter-college standings.
 
-### Multi-Platform Analytics
-- **Unified Problem Benchmark**: Aggregate solved problem counts across platforms with Easy, Medium, and Hard difficulty breakdowns.
-- **52-Week Activity Heatmap**: GitHub-style contribution calendar displaying cumulative coding submissions over the past year.
-- **Weekly Velocity Chart**: 7-day daily submission breakdown, active day ratios, and productivity tracking.
-- **Platform Integrations**:
-  - **LeetCode**: Solved counts (Easy / Medium / Hard), contest rating, and global ranking.
-  - **Codeforces**: Current rating, peak rating, rank title, submission history, and contest rankings.
-  - **CodeChef**: Current rating, peak rating, star tiers (1★ to 7★), division ranking (Div 1 to Div 4), and contest history.
-  - **GitHub**: Public repositories, stargazers, forks, follower count, and primary language breakdown.
+## Supabase and deployment
 
-### Competitive Programming Tools
-- **Upcoming Contest Calendar**: Aggregates upcoming contests from LeetCode, Codeforces, and CodeChef with live countdowns, platform filters, and direct registration links.
-- **Daily Problem Goal Tracker**: Set a daily problem target (1, 2, 3, or 5 problems/day) with interactive progress ring and streak tracking.
-- **AI Coding Coach & Topic Mastery**: Evaluates your solve distribution to diagnose weak algorithm areas (Dynamic Programming, Graphs, Trees, Binary Search) and recommend targeted practice problems.
-- **Achievements & Badges**: Unlock milestones (Century Solver, Half-K Master, 7-Day Streak, Contest Veteran, Grandmaster Polyglot) based on verified live stats.
-- **Shareable Profile Card**: Export a progress card with a one-click summary formatted for LinkedIn and Twitter/X.
+Apply the files in `supabase/migrations` in order to the project used by CodeTrack Google sign-in. The first migration creates the College Hub tables and policies. The second creates account-scoped linked handles. Review college requests in `ct_college_requests` and add accepted entries to `ct_colleges`. Assign club organizers in `ct_organizers` using their account UUID and college ID.
 
----
+For campus score sync, set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server. Keep the service role key out of frontend files. Scores use self-linked handles and the history each platform exposes. An optional `GITHUB_TOKEN` enables GitHub GraphQL activity counts. The public profile calendar is the fallback.
 
-## Deployment & Scaling
-
-### Environment Variables
-Configure the following in **Vercel → Project Settings → Environment Variables** (or in your local `.env` file):
-- `GITHUB_TOKEN`: GitHub Personal Access Token (classic token, no scopes needed). Increases GitHub API rate limits from 60 requests/hr (IP-based) to 5,000 requests/hr.
+Use `node --env-file=.env backend/server.js` for a local run with environment variables. Use `npm test` for the API checks.
 
 ### Edge & In-Memory Caching Architecture
 - **Platform Endpoints (10-minute cache)**:

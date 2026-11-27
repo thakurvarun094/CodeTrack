@@ -9,6 +9,81 @@ function parseCount(str) {
   return parseInt(clean, 10) || 0;
 }
 
+function attribute(tag, name) {
+  return tag.match(new RegExp(String.raw`(?:^|\s)${name}\s*=\s*["']([^"']*)["']`, "i"))?.[1];
+}
+
+export function parseGithubContributions(html) {
+  const counts = new Map();
+  for (const [, tag, text] of html.matchAll(/(<(?:tool-tip|span)\b[^>]*>)([^<]*)<\/(?:tool-tip|span)>/gi)) {
+    const id = attribute(tag, "for");
+    if (!id) continue;
+    const label = text.replace(/&nbsp;|&#160;|&#xA0;/gi, " ").trim();
+    const raw = label.match(/^([\d,]+)\s+contributions?\b/i)?.[1];
+    if (raw) counts.set(id, Number(raw.replaceAll(",", "")));
+    else if (/^no contributions?\b/i.test(label)) counts.set(id, 0);
+  }
+
+  const activity = {};
+  let days = 0;
+  let complete = true;
+  for (const [tag] of html.matchAll(/<(?:td|rect)\b[^>]*>/gi)) {
+    const date = attribute(tag, "data-date");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) continue;
+    const raw = attribute(tag, "data-count");
+    const count = raw && /^\d+$/.test(raw) ? Number(raw)
+      : counts.get(attribute(tag, "id")) ?? (attribute(tag, "data-level") === "0" ? 0 : undefined);
+    days++;
+    if (!Number.isSafeInteger(count)) complete = false;
+    else if (count > 0) activity[date] = count;
+  }
+  return days && complete ? activity : null;
+}
+
+async function fetchGithubContributions(username) {
+  const handle = encodeURIComponent(username);
+  if (process.env.GITHUB_TOKEN) {
+    try {
+      const response = await fetchWithTimeout("https://api.github.com/graphql", {
+        method: "POST",
+        headers: {
+          "User-Agent": "CodeTrack-App",
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${process.env.GITHUB_TOKEN}`
+        },
+        body: JSON.stringify({
+          query: `query($login: String!) {
+            user(login: $login) {
+              contributionsCollection { contributionCalendar { weeks { contributionDays { date contributionCount } } } }
+            }
+          }`,
+          variables: { login: username }
+        })
+      });
+      if (response.ok) {
+        const result = await response.json();
+        const weeks = result.data?.user?.contributionsCollection?.contributionCalendar?.weeks;
+        if (!result.errors?.length && weeks?.length) {
+          return Object.fromEntries(weeks.flatMap(week => week.contributionDays)
+            .filter(day => day.contributionCount > 0)
+            .map(day => [day.date, day.contributionCount]));
+        }
+      }
+    } catch {
+      // The public profile calendar can still work if the API is unavailable.
+    }
+  }
+
+  try {
+    const response = await fetchWithTimeout(`https://github.com/users/${handle}/contributions`, {
+      headers: { "User-Agent": "Mozilla/5.0", "Accept-Language": "en-US,en;q=0.9" }
+    });
+    return response.ok ? parseGithubContributions(await response.text()) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function scrapeGithubFallback(username) {
   const clean = username.trim();
   const headers = {
@@ -16,10 +91,10 @@ async function scrapeGithubFallback(username) {
     Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
   };
 
-  const [profileRes, reposRes, contribRes] = await Promise.all([
+  const [profileRes, reposRes, activity] = await Promise.all([
     fetchWithTimeout(`https://github.com/${encodeURIComponent(clean)}`, { headers }),
-    fetchWithTimeout(`https://github.com/${encodeURIComponent(clean)}?tab=repositories`, { headers }),
-    fetchWithTimeout(`https://github.com/users/${encodeURIComponent(clean)}/contributions`, { headers })
+    fetchWithTimeout(`https://github.com/${encodeURIComponent(clean)}?tab=repositories`, { headers }).catch(() => null),
+    fetchGithubContributions(clean)
   ]);
 
   if (!profileRes.ok) {
@@ -28,8 +103,8 @@ async function scrapeGithubFallback(username) {
   }
 
   const profileHtml = await profileRes.text();
-  const reposHtml = reposRes.ok ? await reposRes.text() : "";
-  const contribHtml = contribRes.ok ? await contribRes.text() : "";
+  const reposHtml = reposRes?.ok ? await reposRes.text() : "";
+
 
   // Parse Profile Information
   const nameMatch = profileHtml.match(/itemprop="name">\s*([^<]+)\s*<\/span>/) ||
@@ -96,18 +171,6 @@ async function scrapeGithubFallback(username) {
     .slice(0, 5)
     .map(([name, count]) => ({ name, count }));
 
-  // Parse Heatmap Activity (365 days)
-  const activity = {};
-  if (contribHtml) {
-    const dayMatches = [...contribHtml.matchAll(/data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d+)"/g)];
-    dayMatches.forEach((d) => {
-      const count = parseInt(d[2], 10) || 0;
-      if (count > 0) {
-        activity[d[1]] = count;
-      }
-    });
-  }
-
   const followers = parseCount(followersMatch ? followersMatch[1] : "0");
   const following = parseCount(followingMatch ? followingMatch[1] : "0");
   const publicRepos = parseCount(reposCountMatch ? reposCountMatch[1] : String(recentRepos.length));
@@ -128,7 +191,8 @@ async function scrapeGithubFallback(username) {
     recentRepos,
     createdAt: new Date().toISOString(),
     profileUrl: `https://github.com/${clean}`,
-    activity,
+    activity: activity || {},
+    activityAvailable: activity !== null,
     lastUpdated: new Date().toISOString()
   };
 }
@@ -207,21 +271,7 @@ export async function getGithub(username) {
       .slice(0, 5)
       .map(([name, count]) => ({ name, count }));
 
-    // Fetch live contribution activity
-    let activity = {};
-    try {
-      const contribRes = await fetchWithTimeout(`https://github.com/users/${encodeURIComponent(clean)}/contributions`, {
-        headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" }
-      });
-      if (contribRes.ok) {
-        const contribHtml = await contribRes.text();
-        const dayMatches = [...contribHtml.matchAll(/data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="(\d+)"/g)];
-        dayMatches.forEach((d) => {
-          const count = parseInt(d[2], 10) || 0;
-          if (count > 0) activity[d[1]] = count;
-        });
-      }
-    } catch {}
+    const activity = await fetchGithubContributions(u.login);
 
     return {
       platform: "GitHub",
@@ -239,7 +289,8 @@ export async function getGithub(username) {
       recentRepos,
       createdAt: u.created_at,
       profileUrl: u.html_url,
-      activity,
+        activity: activity || {},
+      activityAvailable: activity !== null,
       lastUpdated: new Date().toISOString()
     };
   }
