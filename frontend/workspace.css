@@ -48,10 +48,24 @@
   .dashboard-nav a { padding-inline: 8px; white-space: nowrap; }
 }
 
-.college-directory { flex: 1 0 100%; min-width: 0; margin: 8px 0 12px; }
-.college-directory .workspace-fields { margin-bottom: 8px; }
-.workspace-fields .college-matches, .college-matches { display: grid; gap: 5px; color: var(--muted); font-size: .82rem; font-weight: 750; }
-.college-matches select { width: 100%; height: 42px; border: 1px solid var(--line); background: var(--page); color: var(--ink); border-radius: 8px; padding: 7px 9px; font: inherit; text-overflow: ellipsis; }
-.college-paging { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; margin-top: 8px; }
-.college-paging p { color: var(--muted); font-size: .82rem; text-align: center; }
-.college-directory [data-college-picked]:not(:empty) { margin-top: 8px; font-weight: 750; }
+.college-directory { position: relative; flex: 1 0 100%; min-width: 0; margin: 8px 0 12px; }
+.college-directory label { display: block; margin-bottom: 5px; color: var(--muted); font-size: .82rem; font-weight: 750; }
+.college-directory input { width: 100%; min-height: 42px; border: 1px solid var(--line); background: var(--page); color: var(--ink); border-radius: 8px; padding: 7px 10px; }
+.college-suggestions { position: absolute; z-index: 5; inset-inline: 0; top: calc(100% + 5px); max-height: min(300px, 40vh); overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.college-suggestions p { padding: 7px 10px; font-size: .8rem; color: var(--muted); }
+.college-suggestions [role="option"] { display: block; padding: 8px 10px; border-top: 1px solid var(--line); cursor: pointer; overflow-wrap: anywhere; }
+.college-suggestions [role="option"]:hover, .college-suggestions [aria-selected="true"] { background: var(--good-bg); color: var(--good); }
+.college-suggestions small { display: block; color: var(--muted); }
+.classmate-filter { max-width: 28rem; margin-top: 12px; }
+.classmate-list { border-top: 1px solid var(--line); }
+.classmate-list li { border-bottom: 1px solid var(--line); }
+.classmate-list summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 4px; cursor: pointer; }
+.classmate-list summary small { display: block; color: var(--muted); }
+.classmate-summary-action { flex: none; color: var(--accent); font-size: .82rem; font-weight: 750; }
+.classmate-list details[open] summary { background: var(--subtle); }
+.classmate-summary-action span:last-child, .classmate-list details[open] .classmate-summary-action span:first-child { display: none; }
+.classmate-list details[open] .classmate-summary-action span:last-child { display: inline; }
+.classmate-list dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap: 10px; padding-inline: 4px; }
+.classmate-list dt { color: var(--muted); font-size: .8rem; }
+.classmate-list dd { margin: 0; font-weight: 750; }
+.classmate-list details > p { padding: 0 4px 10px; font-size: .82rem; }

@@ -9,6 +9,7 @@ import codechefRouter from "./routes/codechef.js";
 import githubRouter from "./routes/github.js";
 import contestsRouter from "./routes/contests.js";
 import campusRouter from "./routes/campus.js";
+import collegesRouter from "./routes/colleges.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -50,6 +51,7 @@ app.use("/api/codechef", codechefRouter);
 app.use("/api/github", githubRouter);
 app.use("/api/contests", contestsRouter);
 app.use("/api/campus", campusRouter);
+app.use("/api/colleges", collegesRouter);
 
 app.use(express.static(frontendPath));
 

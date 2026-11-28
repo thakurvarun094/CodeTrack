@@ -11,9 +11,15 @@ Run `npm install` and `npm start`, then open `http://localhost:3000` and select 
 - **Analytics** shows platform stats, activity by source, rated contests, and a shareable progress summary. Problem-level history is partial. Codeforces fetches up to 1,000 recent submissions and LeetCode exposes up to 20 recent accepted submissions for matching campus practice problems.
 - **College Hub** provides a college directory, opt-in leaderboards, challenges, groups, contest watchlists, and inter-college standings.
 
+## College directory
+
+The India picker contains 72,428 unique AISHE records across 36 states and union territories. It includes 54,329 colleges from the public [Ministry of Education AISHE directory](https://dashboard.aishe.gov.in/hedirectory/#/hedirectory), retrieved on 28 November 2026, plus 1,400 university and 16,699 standalone records from the [MIT-licensed AISHE mirror snapshot dated 31 March 2026](https://github.com/arpitagarwala/indian-institutions-data/tree/1157a585fd330afd71406dfb39d6f532589b9d2a). Only the institution identifier, published name, district, and state are included. New or unlisted institutions can be requested from College Hub after signing in.
+
+Guest browsing and local selection use the bundled search catalog. Signed-in membership requires applying the AISHE directory migration to the hosted Supabase project. Apply it with the other migrations through the Supabase CLI (`supabase db push` on a linked project). Existing starter campuses retain their IDs through the import. The `scripts/import-aishe.py` script rebuilds the search snapshot and initial migration from the source files. Once applied to a hosted database, use a new migration for directory updates.
+
 ## Supabase and deployment
 
-Apply the files in `supabase/migrations` in order to the project used by CodeTrack Google sign-in. The first migration creates the College Hub tables and policies. The second creates account-scoped linked handles. Review college requests in `ct_college_requests` and add accepted entries to `ct_colleges`. Assign club organizers in `ct_organizers` using their account UUID and college ID.
+Apply the files in `supabase/migrations` in order to the project used by CodeTrack Google sign-in. The first migration creates the College Hub tables and policies. The second creates account-scoped linked handles, and the third imports the national institution directory. Review college requests in `ct_college_requests` and add accepted entries to `ct_colleges`. Assign club organizers in `ct_organizers` using their account UUID and college ID.
 
 For campus score sync, set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server. Keep the service role key out of frontend files. Scores use self-linked handles and the history each platform exposes. An optional `GITHUB_TOKEN` enables GitHub GraphQL activity counts. The public profile calendar is the fallback.
 

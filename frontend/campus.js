@@ -84,7 +84,7 @@
       <label>Display name<input name="display" maxlength="60" value="${escape(membership?.display_name || account.name?.slice(0,60))}" required></label>
       <label>Branch (optional)<input name="branch" maxlength="60" value="${escape(membership?.branch)}"></label>
       <label>Graduation year (optional)<input name="year" type="number" min="2000" max="2100" value="${escape(membership?.graduation_year)}"></label>
-      <label class="workspace-choice"><input name="directory" type="checkbox" ${membership?.show_directory ? "checked" : ""}> List me in the directory</label>
+      <label class="workspace-choice"><input name="directory" type="checkbox" ${membership?.show_directory ? "checked" : ""}> Show my name, branch, and graduation year to classmates</label>
       <label class="workspace-choice"><input name="scores" type="checkbox" ${membership?.show_scores ? "checked" : ""}> Include me in leaderboards</label>
       <button type="submit" class="btn-primary">${membership ? "Save preferences" : "Join college"}</button>
       ${membership ? '<button type="button" class="btn-outline" data-campus-action="leave">Leave college</button>' : ""}
@@ -97,7 +97,6 @@
   function overview() {
     const roster = snapshot?.roster || [];
     const rows = roster.filter(row => (!filters.branch || row.branch === filters.branch) && (!filters.year || String(row.year) === filters.year));
-    const visible = rows.filter(row => row.directory).sort((a,b) => a.name.localeCompare(b.name));
     const scoring = rows.filter(row => row.scores);
     const metric = filters.metric.startsWith("rating-") ? row => row.scores.ratings?.[filters.metric.slice(7)] : row => row.scores[filters.period + filters.metric];
     const ranked = scoring.filter(row => metric(row) > 0).sort((a,b) => metric(b) - metric(a) || a.name.localeCompare(b.name));
@@ -110,7 +109,32 @@
       <label>Leaderboard metric<select data-campus-filter="metric">${options([["Solves","Recorded unique solves"],["Contests","Rated contests"],["Days","Active days"],["rating-leetcode","LeetCode rating"],["rating-codeforces","Codeforces rating"],["rating-codechef","CodeChef rating"]], filters.metric)}</select></label></div>
       <div class="workspace-split"><div><h3>Leaderboard</h3><p>Scores use available activity from opted-in members’ public profiles.</p>
       ${ranked.length ? `<ol class="workspace-rows">${ranked.map((row,index) => `<li class="workspace-row"><div><strong>${index+1}. ${escape(row.name)}</strong><small>${escape(row.branch)}${row.syncedAt ? " · Synced " + escape(new Date(row.syncedAt).toLocaleDateString()) : ""}</small></div><strong>${fmt(metric(row))}</strong></li>`).join("")}</ol>` : "<p>No matching scores yet. Opt into leaderboards and sync to add yours.</p>"}</div>
-      <div><h3>Student directory</h3>${visible.length ? `<ul class="workspace-rows">${visible.map(row => `<li class="workspace-row"><div><strong>${escape(row.name)}</strong><small>${escape([row.branch,row.year].filter(Boolean).join(" · "))}</small></div></li>`).join("")}</ul>` : "<p>Classmates who opt into the directory will appear here.</p>"}</div></div>`;
+      <div><h3>Classmates</h3><p>Browse students who choose to appear in your college directory.</p>
+      <button type="button" class="btn-outline btn-sm" data-campus-tab="classmates">View classmates</button></div></div>`;
+  }
+
+  function classmates() {
+    const students = (snapshot?.roster || []).filter(row => row.directory)
+      .sort((a,b) => a.name.localeCompare(b.name));
+    if (!students.length) return "<h3>Classmates</h3><p>Classmates appear here when they opt into your college directory.</p>";
+    return `<h3>Classmates</h3><p>Students from your college who chose to appear in the directory.</p>
+      <div class="workspace-fields classmate-filter"><label>Find a classmate<input type="search" name="classmate-search" placeholder="Name, branch, or graduation year" autocomplete="off" maxlength="100"></label></div>
+      <p data-classmate-empty hidden>No classmates match your search.</p>
+      <ul class="classmate-list">${students.map(row => {
+        const year = row.year ? "Class of " + row.year : "";
+        const ratings = [["LeetCode rating", row.scores?.ratings?.leetcode], ["Codeforces rating", row.scores?.ratings?.codeforces], ["CodeChef rating", row.scores?.ratings?.codechef]]
+          .filter(([, rating]) => rating > 0);
+        return `<li data-classmate-search="${escape([row.name,row.branch,row.year].filter(Boolean).join(" ").toLowerCase())}">
+          <details><summary><span><strong>${escape(row.name)}</strong>
+            <small>${escape([row.branch,year].filter(Boolean).join(" · ") || "College directory member")}</small></span>
+            <span class="classmate-summary-action"><span>View details</span><span>Hide details</span></span></summary>
+            <dl><div><dt>Branch</dt><dd>${escape(row.branch || "Not shared")}</dd></div><div><dt>Graduation year</dt><dd>${escape(row.year || "Not shared")}</dd></div>
+            ${row.scores ? `<div><dt>Problems solved this month</dt><dd>${fmt(row.scores.monthSolves)}</dd></div>
+            <div><dt>Active days in the last week</dt><dd>${fmt(row.scores.weekDays)}</dd></div>
+            ${ratings.map(([title,rating]) => `<div><dt>${title}</dt><dd>${fmt(rating)}</dd></div>`).join("")}` : ""}</dl>
+            ${row.scores ? "" : "<p>Activity is shown when the student shares and syncs their scores.</p>"}
+          </details></li>`;
+      }).join("")}</ul>`;
   }
 
   function eventForm(kind) {
@@ -190,8 +214,8 @@
   function render(focus) {
     if (!root() || !filters) return;
     const college = currentCollege;
-    const tabs = { overview: "Campus overview", activities: "Groups and challenges", contests: "Contest watchlist", competition: "Inter-college" };
-    const views = { overview, activities, contests: watchlist, competition };
+    const tabs = { overview: "Campus overview", classmates: "Classmates", activities: "Groups and challenges", contests: "Contest watchlist", competition: "Inter-college" };
+    const views = { overview, classmates, activities, contests: watchlist, competition };
     const guest = account?.provider === "guest";
     const panel = loading ? '<p aria-busy="true">Loading campus data…</p>' : guest
       ? `<h3>Find your college</h3><p>Browse the directory as a guest. Sign in to join a college and see campus activity.</p>
@@ -307,6 +331,16 @@
       }
       const name = event.target.dataset.campusFilter;
       if (name) { filters[name] = event.target.value; render('[data-campus-filter="' + name + '"]'); }
+    });
+    root().addEventListener("input", event => {
+      if (event.target.name !== "classmate-search") return;
+      const words = event.target.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      let any = false;
+      for (const row of root().querySelectorAll("[data-classmate-search]")) {
+        row.hidden = !words.every(word => row.dataset.classmateSearch.includes(word));
+        if (!row.hidden) any = true;
+      }
+      root().querySelector("[data-classmate-empty]").hidden = any;
     });
     root().addEventListener("submit", event => {
       event.preventDefault();
