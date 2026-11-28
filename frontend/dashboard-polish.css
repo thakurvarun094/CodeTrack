@@ -40,7 +40,7 @@
 
 @media (max-width: 900px) {
   .landing-hero { grid-template-columns: 1fr; }
-  .landing-auth-card { justify-self: start; }
+  .product-preview { margin-block-start: 0; }
   .hero-copy h1 { max-width: 13ch; }
 }
 @media (max-width: 740px) {
@@ -50,4 +50,5 @@
   .landing-hero { padding-block: 32px; gap: 22px; }
   .hero-copy h1 { font-size: clamp(2.4rem, 10vw, 2.95rem); }
   .hero-actions .btn-primary, .hero-actions .btn-outline { min-height: 42px; }
+  .preview-metrics dt { min-block-size: 2lh; }
 }

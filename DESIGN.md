@@ -217,7 +217,7 @@ Manrope is self-hosted as a variable font with weights 400–800. The fallback s
 
 ## Layout
 
-The landing is centered inside a 1,280px maximum width with fluid side gutters. At desktop sizes, the headline and sign-in panel share a two-column hero. Integrations use a ruled band, and the features section pairs an introduction with divided feature rows.
+The landing is centered inside a 1,280px maximum width with fluid side gutters. At desktop sizes, the headline and sign-in panel sit beside a dark progress preview. Integrations use a ruled band, and the features section pairs an introduction with divided feature rows.
 
 The dashboard uses a sticky 218px side rail, a top toolbar, and a main column capped at 1,480px. The main column uses fluid horizontal padding (20–56px). The connection editor, four-cell overview, platform cards, heatmap, and contest sections form a vertical flow. Overview cells share a panel and use internal dividers. The overview has four columns on desktop. Forms and platform cards begin with four columns and the contest schedule begins with three.
 
@@ -261,7 +261,7 @@ Landing navigation uses compact text links with underline on hover. Dashboard na
 
 ### Activity calendar
 
-The full dashboard calendar lays out 53 weeks in seven rows. Weekday labels stay pinned while the calendar scrolls horizontally. Pair cell intensity with a legend to make the scale explicit.
+The landing preview shows 20 weeks and labels illustrative activity for visitors. Signed-in members see activity from their linked profiles. The full dashboard calendar lays out 53 weeks in seven rows. Weekday labels stay pinned while the calendar scrolls horizontally. Pair cell intensity with a legend to make the scale explicit.
 
 ## Do's and Don'ts
 

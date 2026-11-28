@@ -111,6 +111,124 @@ function applyTheme() {
   }
 }
 
+function setupProgressPreview() {
+  const tabs = $("product-preview").querySelectorAll("[data-preview]");
+  const panels = $("product-preview").querySelectorAll("[data-preview-panel]");
+  for (const tab of tabs) {
+    tab.addEventListener("click", () => {
+      for (const item of tabs) item.setAttribute("aria-pressed", String(item === tab));
+      for (const panel of panels) panel.hidden = panel.id !== tab.getAttribute("aria-controls");
+    });
+  }
+  $("previewContestRetry").addEventListener("click", fetchUpcomingContests);
+  renderProgressPreview();
+}
+
+function renderProgressPreview(activity = {}, solved = 0, contests = 0, streak = 0) {
+  const demo = !currentUser || recoverySession;
+  const hasCodingProfile = leetcodeData || codeforcesData || codechefData;
+  const hasActivity = hasCodingProfile || (githubData && githubData.activityAvailable !== false);
+  const number = new Intl.NumberFormat();
+  $("previewDemoLabel").hidden = !demo;
+  $("previewSolved").textContent = demo ? "684" : hasCodingProfile ? number.format(solved) : "—";
+  $("previewContestsEntered").textContent = demo ? "28" : hasCodingProfile ? number.format(contests) : "—";
+  $("previewLeetcode").textContent = demo ? "348 solved" : leetcodeData ? number.format(leetcodeData.totalSolved) + " solved" : "—";
+  $("previewCodeforces").textContent = demo ? "1,612 rating" : codeforcesData?.rating > 0 ? number.format(codeforcesData.rating) + " rating" : "—";
+  $("previewCodechef").textContent = demo ? "1,486 rating" : codechefData?.rating > 0 ? number.format(codechefData.rating) + " rating" : "—";
+  $("previewGithub").textContent = demo ? "24 repos" : githubData ? number.format(githubData.publicRepos) + " repos" : "—";
+
+  const today = new Date();
+  const end = formatDate(today);
+  const demoStreakBreak = new Date(today);
+  demoStreakBreak.setDate(today.getDate() - 12);
+  const demoBreakKey = formatDate(demoStreakBreak);
+  const start = new Date(today);
+  start.setDate(today.getDate() - today.getDay() - 19 * 7);
+  const months = [];
+  const days = [];
+  const counts = {};
+  const monthFormat = new Intl.DateTimeFormat(undefined, { month: "short" });
+  const fullDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+
+  for (let index = 0; index < 140; index++) {
+    const date = new Date(start);
+    date.setDate(start.getDate() + index);
+    const key = formatDate(date);
+    const week = Math.floor(index / 7);
+    const day = index % 7;
+    if (day === 0) {
+      const month = date.getMonth();
+      if (!months.length || months[months.length - 1].month !== month) months.push({ month, week, label: monthFormat.format(date) });
+    }
+    let count = 0;
+    if (key <= end) {
+      if (!demo) count = Number(activity[key]) || 0;
+      else if (key !== demoBreakKey) {
+        const rhythm = Math.floor((Math.sin((week + 1) * 23.84 + day * 71.28) + 1) * 2.5);
+        count = Math.max(key > demoBreakKey ? 1 : 0, rhythm - (day === 0 || day === 6 ? 2 : 0));
+      }
+    }
+    if (count > 0) counts[key] = count;
+    days.push({ date, key, count });
+  }
+  $("previewMonths").replaceChildren(...months.map((month, index) => {
+    const label = document.createElement("span");
+    label.style.gridColumn = (month.week + 1) + " / " + ((months[index + 1]?.week ?? 20) + 1);
+    label.textContent = month.label;
+    return label;
+  }));
+  const max = Math.max(...Object.values(counts), 1);
+  const calendar = $("previewHeatmap");
+  calendar.replaceChildren(...days.map(({ date, key, count }) => {
+    const cell = document.createElement("i");
+    cell.dataset.level = count > 0 ? Math.ceil(count / max * 4) : 0;
+    if (key > end) cell.className = "preview-future-day";
+    else cell.title = fullDate.format(date) + " · " + count + (count === 1 ? " activity entry" : " activity entries");
+    return cell;
+  }));
+  const activeDays = Object.keys(counts).length;
+  calendar.setAttribute("aria-label", (demo ? "Example contribution calendar" : "Contribution calendar") +
+    ", " + activeDays + " active days from " + fullDate.format(start) + " to " + fullDate.format(today));
+  $("previewStreak").textContent = demo ? activityStats(counts).streak + " days" : hasActivity ? streak + (streak === 1 ? " day" : " days") : "—";
+  $("previewActivityNote").textContent = demo ? "Sign in and link your profiles to see your own activity."
+    : !hasGivenDetails() ? "Link a coding profile in your dashboard to see your activity."
+    : !hasActivity ? "Sync your linked profiles in the dashboard to load activity." : "";
+}
+
+function renderPreviewContests(state = "ready") {
+  const list = $("previewContestList");
+  const status = $("previewContestStatus");
+  const retry = $("previewContestRetry");
+  const icons = { CF: "codeforces", CC: "codechef", LC: "leetcode" };
+  const dateFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+  const rows = state === "ready" ? upcomingContests.filter(contest => Date.parse(contest.startTime) > Date.now()).slice(0, 3) : [];
+  const messages = { loading: "Loading upcoming contests…", error: "Could not load upcoming contests.", ready: "No upcoming contests are scheduled right now." };
+  status.textContent = rows.length ? "" : messages[state];
+  status.hidden = rows.length > 0;
+  retry.hidden = state !== "error";
+  list.replaceChildren(...rows.map(contest => {
+    const row = document.createElement("li");
+    const platform = icons[contest.platformCode];
+    const icon = document.createElement(platform ? "img" : "span");
+    if (platform) {
+      icon.className = "platform-icon";
+      icon.src = "assets/icons/" + platform + ".png";
+      icon.alt = "";
+    }
+    const title = document.createElement("a");
+    try {
+      const url = new URL(contest.url);
+      if (url.protocol === "https:") title.href = url.href;
+    } catch {}
+    title.textContent = contest.name;
+    const time = document.createElement("time");
+    time.dateTime = new Date(contest.startTime).toISOString();
+    time.textContent = dateFormat.format(new Date(contest.startTime));
+    row.append(icon, title, time);
+    return row;
+  }));
+}
+
 function toggleDarkMode() {
   isDarkMode = !isDarkMode;
   localStorage.setItem('codetrack_dark_mode', isDarkMode);
@@ -123,6 +241,7 @@ const formatDate = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(
 document.addEventListener("DOMContentLoaded", () => {
   applyTheme();
   setupAuth();
+  setupProgressPreview();
   setupEventListeners();
   updatePlatformLinkBadges();
   updateCommandCenterState();
@@ -422,7 +541,11 @@ function updateLandingUserUI() {
     $("landingUserAvatar").src = "assets/codetrack.svg";
     $("landingUserName").textContent = currentUser.name;
     $("landingUserEmail").textContent = currentUser.email || "";
-  }
+    if (handleOwner !== currentUser.id) {
+      setHandleOwner(currentUser);
+      if (hasGivenDetails()) loadProfiles();
+    }
+  } else renderProgressPreview();
 }
 
 async function signOut() {
@@ -747,6 +870,7 @@ async function fetchProfile(source, handle, version) {
     const response = await fetch(`/api/${source.platform}/${encodeURIComponent(handle)}`);
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
+      if (version !== profileLoadVersion) return null;
       const message = response.status === 404 ? "User not found" : "Profile unavailable";
       resetProfileCard(source, message);
       return `${source.name}: ${error.error || message}`;
@@ -973,6 +1097,7 @@ function renderCombinedDashboard() {
   );
 
   const { activeDays, streak } = activityStats(merged);
+  renderProgressPreview(merged, totalProblemsSolved, totalContests, streak);
 
   $("activeDaysSub").textContent = hasAnyData ? `${activeDays} active days recorded` : "Consistent practice days";
   $("streak").textContent = hasAnyData ? `${streak} ${streak === 1 ? "day" : "days"}` : "—";
@@ -1176,6 +1301,7 @@ function renderHeatmap(activity, unit = "activity entry") {
 async function fetchUpcomingContests() {
   const container = $("upcomingContestsGrid");
   if (!container) return;
+  renderPreviewContests("loading");
 
   try {
     const res = await fetch("/api/contests/upcoming");
@@ -1184,7 +1310,9 @@ async function fetchUpcomingContests() {
     upcomingContests = data.contests || [];
     window.CodeTrackCampus.updateContests(upcomingContests);
     renderUpcomingContests();
+    renderPreviewContests();
   } catch {
+    renderPreviewContests("error");
     container.innerHTML = `
       <div class="contest-schedule-card loading-card">
         <span>Could not load upcoming contests.</span>

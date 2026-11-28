@@ -28,6 +28,7 @@
         <nav aria-label="Main navigation" class="landing-links">
           <a href="#features-preview">How it works</a>
           <a href="#campus-preview">College Hub</a>
+          <a href="#product-preview">Activity</a>
         </nav>
         <div class="nav-actions">
           <button class="nav-theme-toggle" id="navThemeToggleLanding" type="button" aria-label="Switch to dark mode"><svg class="icon" aria-hidden="true"><use href="#icon-moon"/></svg></button>
@@ -42,42 +43,91 @@
         <div class="hero-copy">
           <h1 id="hero-title">Your coding progress, <em>together.</em></h1>
           <p>See your practice, contest results, and open-source activity in one dashboard. Connect your coding profiles to see how your work adds up.</p>
-        </div>
 
-        <section id="landingAuthBox" class="landing-auth-card" aria-labelledby="authHeading">
-          <h2 id="authHeading">Sign in to CodeTrack</h2>
-          <div id="landingSignedOutState">
-            <form id="emailAuthForm" class="auth-form" method="post">
-              <label id="authEmailField">Email address
-                <input id="authEmail" name="email" type="email" autocomplete="username" required maxlength="254">
-              </label>
-              <label id="authPasswordField">Password
-                <input id="authPassword" name="password" type="password" autocomplete="current-password" required maxlength="72">
-              </label>
-              <button id="emailAuthSubmit" class="btn-primary" type="submit" disabled>Sign in with email</button>
-            </form>
-            <div class="auth-links">
-              <button id="authModeToggle" class="btn-text-sm" type="button">Create an account</button>
-              <button id="authForgotPassword" class="btn-text-sm" type="button">Forgot password?</button>
-            </div>
-            <div id="googleAuthOption" class="auth-provider">
-              <span class="auth-divider">or</span>
-              <button id="landingGoogleSignInBtn" class="btn-outline google-button" type="button" disabled><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
-                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
-                  <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.04 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
-                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
-                </svg><span id="googleBtnText">Continue with Google</span></button>
-            </div>
-          </div>
-          <div id="landingSignedInState" style="display:none">
-              <div class="auth-user"><img id="landingUserAvatar" alt="" width="38" height="38"><div><strong id="landingUserName">Welcome back</strong><p id="landingUserEmail"></p></div></div>
-              <div class="hero-actions">
-                <button id="heroGoToDashboardBtn" class="btn-primary" type="button">Open dashboard <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></button>
-                <button id="landingSignOutBtn" class="btn-text-sm" type="button">Sign out</button>
+          <section id="landingAuthBox" class="landing-auth-card" aria-labelledby="authHeading">
+            <h2 id="authHeading">Sign in to CodeTrack</h2>
+            <div id="landingSignedOutState">
+              <form id="emailAuthForm" class="auth-form" method="post">
+                <label id="authEmailField">Email address
+                  <input id="authEmail" name="email" type="email" autocomplete="username" required maxlength="254">
+                </label>
+                <label id="authPasswordField">Password
+                  <input id="authPassword" name="password" type="password" autocomplete="current-password" required maxlength="72">
+                </label>
+                <button id="emailAuthSubmit" class="btn-primary" type="submit" disabled>Sign in with email</button>
+              </form>
+              <div class="auth-links">
+                <button id="authModeToggle" class="btn-text-sm" type="button">Create an account</button>
+                <button id="authForgotPassword" class="btn-text-sm" type="button">Forgot password?</button>
+              </div>
+              <div id="googleAuthOption" class="auth-provider">
+                <span class="auth-divider">or</span>
+                <button id="landingGoogleSignInBtn" class="btn-outline google-button" type="button" disabled><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.04 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+                  </svg><span id="googleBtnText">Continue with Google</span></button>
               </div>
             </div>
-          <p id="authNotice" class="auth-notice-box" role="status" aria-live="polite" hidden></p>
+            <div id="landingSignedInState" style="display:none">
+                <div class="auth-user"><img id="landingUserAvatar" alt="" width="38" height="38"><div><strong id="landingUserName">Welcome back</strong><p id="landingUserEmail"></p></div></div>
+                <div class="hero-actions">
+                  <button id="heroGoToDashboardBtn" class="btn-primary" type="button">Open dashboard <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></button>
+                  <button id="landingSignOutBtn" class="btn-text-sm" type="button">Sign out</button>
+                </div>
+              </div>
+            <p id="authNotice" class="auth-notice-box" role="status" aria-live="polite" hidden></p>
+          </section>
+        </div>
+
+        <section class="product-preview" id="product-preview" aria-labelledby="preview-heading">
+          <div class="preview-top">
+            <span class="preview-brand"><img class="brand-mark" src="assets/codetrack.svg" alt="" width="26" height="26"> CodeTrack</span>
+            <span id="previewDemoLabel" class="preview-demo-label">Demo activity</span>
+          </div>
+          <div class="preview-body">
+            <h2 id="preview-heading">Progress overview</h2>
+            <dl class="preview-metrics">
+              <div><dt>Recorded solves</dt><dd id="previewSolved">—</dd></div>
+              <div><dt>Contests entered</dt><dd id="previewContestsEntered">—</dd></div>
+              <div><dt>Current streak</dt><dd id="previewStreak">—</dd></div>
+            </dl>
+
+            <div class="preview-tabs" role="group" aria-label="Progress overview views">
+              <button type="button" data-preview="activity" aria-controls="previewActivity" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#icon-activity"/></svg>Activity</button>
+              <button type="button" data-preview="platforms" aria-controls="previewPlatforms" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-platforms"/></svg>Platforms</button>
+              <button type="button" data-preview="contests" aria-controls="previewContests" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg>Contests</button>
+            </div>
+
+            <div class="preview-panel" id="previewActivity" data-preview-panel="activity">
+              <h3>Contribution calendar</h3>
+              <div class="preview-months" id="previewMonths" aria-hidden="true"></div>
+              <div class="preview-heatmap" id="previewHeatmap" role="img" aria-label="Contribution calendar with no linked profile activity"></div>
+              <div class="preview-panel-foot">
+                <span>20 weeks</span>
+                <span class="preview-legend" aria-hidden="true">Less <i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i> More</span>
+              </div>
+              <p id="previewActivityNote" class="preview-note">Sign in and link your profiles to see your own activity.</p>
+            </div>
+
+            <div class="preview-panel" id="previewPlatforms" data-preview-panel="platforms" hidden>
+              <h3>Platform breakdown</h3>
+              <ul class="preview-data-list">
+                <li><img class="platform-icon" src="assets/icons/leetcode.png" alt="" width="20" height="20"><span>LeetCode</span><strong id="previewLeetcode">—</strong></li>
+                <li><img class="platform-icon" src="assets/icons/codeforces.png" alt="" width="20" height="20"><span>Codeforces</span><strong id="previewCodeforces">—</strong></li>
+                <li><img class="platform-icon" src="assets/icons/codechef.png" alt="" width="20" height="20"><span>CodeChef</span><strong id="previewCodechef">—</strong></li>
+                <li><img class="platform-icon" src="assets/icons/github.png" alt="" width="20" height="20"><span>GitHub</span><strong id="previewGithub">—</strong></li>
+              </ul>
+            </div>
+
+            <div class="preview-panel" id="previewContests" data-preview-panel="contests" hidden>
+              <h3>Upcoming contests</h3>
+              <p class="preview-note" id="previewContestStatus" role="status">Loading upcoming contests…</p>
+              <button class="preview-retry" id="previewContestRetry" type="button" hidden>Try again</button>
+              <ul class="preview-data-list" id="previewContestList"></ul>
+            </div>
+          </div>
         </section>
       </section>
 
