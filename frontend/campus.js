@@ -3,7 +3,6 @@
   const root = () => document.getElementById("dash-campus");
   const { topics, problems } = window.CodeTrackCampusPractice;
   const directory = window.CodeTrackCollegeDirectory;
-  const guestSelectionKey = "codetrack_guest_college";
   let currentCollege;
   let selectedCollege;
   let activeSheet = "";
@@ -224,11 +223,8 @@
     const college = currentCollege;
     const tabs = { overview: "Campus overview", classmates: "Classmates", activities: "Groups and challenges", contests: "Contest watchlist", competition: "Inter-college" };
     const views = { overview, classmates, activities, contests: watchlist, competition };
-    const guest = account?.provider === "guest";
     const panel = loading ? '<p aria-busy="true">Loading campus data…</p>' : loadError
-      ? '<button type="button" class="btn-outline btn-sm" data-campus-action="retry">Retry loading</button>' : guest
-      ? `<h3>Find your college</h3><p>Browse the directory as a guest. Sign in to join a college and see campus activity.</p>
-         <form data-campus-form="guest-college">${directory.markup}<button type="submit" class="btn-primary">Save selection on this device</button></form>`
+      ? '<button type="button" class="btn-outline btn-sm" data-campus-action="retry">Retry loading</button>'
       : !account?.id ? "<p>Sign in to join a college and see campus activity.</p>"
       : !membership || settings ? membershipForm() : views[tab]();
     root().innerHTML = `<header class="workspace-heading"><div><h2>College Hub</h2><p>${college ? escape(collegeLabel(college)) : "Find your campus and practice with classmates."}</p></div>
@@ -237,17 +233,13 @@
       <div class="workspace-panel"><p class="workspace-notice" data-campus-notice role="status" tabindex="-1">${escape(loadError || notice)}</p>${panel}</div>`;
     const picker = root().querySelector("[data-college-directory]");
     if (picker && !pending && !loading) {
-      let initial = currentCollege;
-      if (guest) {
-        try { initial = JSON.parse(localStorage.getItem(guestSelectionKey)); } catch {}
-      }
       const findLocal = account?.id ? async term => {
         const safeTerm = term.replace(/[%_*,().]/g," ").trim();
         if (safeTerm.length < 2) return [];
         const result = await supabaseClient.from("ct_colleges").select("id,name,campus").ilike("name","%" + safeTerm + "%").limit(24);
         return take(result);
       } : undefined;
-      selectedCollege = directory.mount(picker, initial, findLocal);
+      selectedCollege = directory.mount(picker, currentCollege, findLocal);
     } else selectedCollege = null;
     if (pending || loading) for (const el of root().querySelectorAll("button, input, select")) el.disabled = true;
     if (focus) root().querySelector(focus)?.focus({ preventScroll: true });
@@ -357,15 +349,6 @@
       const data = new FormData(form);
       const kind = form.dataset.campusForm;
       const str = name => data.get(name)?.trim() || "";
-      if (kind === "guest-college") {
-        const college = selectedCollege?.();
-        const message = root().querySelector("[data-campus-notice]");
-        if (!college) { message.textContent = "Choose an institution from the results."; return; }
-        try {
-          localStorage.setItem(guestSelectionKey, JSON.stringify(college));
-          message.textContent = "College selection saved on this device.";
-        } catch { message.textContent = "This browser could not save your selection."; }
-      }
       if (kind === "join") {
         const college = selectedCollege?.();
         if (!college) { root().querySelector("[data-campus-notice]").textContent = "Choose an institution from the results or submit a request below."; return; }

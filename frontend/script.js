@@ -111,49 +111,6 @@ function applyTheme() {
   }
 }
 
-function setupProductPreview() {
-  const heatmap = $("previewHeatmap");
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  for (let week = 0; week < 20; week++) {
-    for (let day = 0; day < 7; day++) {
-      const rhythm = Math.floor((Math.sin((week + 1) * 23.84 + day * 71.28) + 1) * 2.5);
-      const level = day === 0 || day === 6 ? Math.max(0, rhythm - 2) : rhythm;
-      const cell = document.createElement("i");
-      cell.dataset.level = level;
-      cell.style.setProperty("--activity-delay", (week * 31 + day * 12) + "ms");
-      heatmap.appendChild(cell);
-    }
-  }
-
-  function replayActivity() {
-    heatmap.classList.remove("preview-animating");
-    if (reducedMotion.matches) return;
-    requestAnimationFrame(() => requestAnimationFrame(() => heatmap.classList.add("preview-animating")));
-  }
-
-  $("replayPreview").addEventListener("click", replayActivity);
-  if ("IntersectionObserver" in window) {
-    const reveal = new IntersectionObserver(([entry], observer) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      if (!heatmap.closest("[hidden]")) replayActivity();
-    }, { threshold: 0.5 });
-    reveal.observe(heatmap);
-  } else {
-    replayActivity();
-  }
-
-  const switches = document.querySelectorAll("[data-preview]");
-  const panels = document.querySelectorAll("[data-preview-panel]");
-  switches.forEach(button => {
-    button.addEventListener("click", () => {
-      switches.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
-      panels.forEach(panel => { panel.hidden = panel.dataset.previewPanel !== button.dataset.preview; });
-      if (button.dataset.preview === "activity") replayActivity();
-    });
-  });
-}
-
 function toggleDarkMode() {
   isDarkMode = !isDarkMode;
   localStorage.setItem('codetrack_dark_mode', isDarkMode);
@@ -165,17 +122,15 @@ const formatDate = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(
 // Initialize on DOM Ready
 document.addEventListener("DOMContentLoaded", () => {
   applyTheme();
-  setupProductPreview();
-  initSupabase();
+  setupAuth();
   setupEventListeners();
   updatePlatformLinkBadges();
   updateCommandCenterState();
   renderHeatmap({});
   fetchUpcomingContests();
 
-  // Route Handling: Check if opening directly to dashboard or landing
-  handleInitialRoute();
-  window.addEventListener("hashchange", handleInitialRoute);
+  window.addEventListener("hashchange", handleRoute);
+  initSupabase();
 });
 
 // ==========================================================================
@@ -189,360 +144,296 @@ document.addEventListener("DOMContentLoaded", () => {
 const DEFAULT_SB_URL = "https://znynzlweuwtehigifoqy.supabase.co";
 const DEFAULT_SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpueW56bHdldXd0ZWhpZ2lmb3F5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA1OTkwOTEsImV4cCI6MjEwNjE3NTA5MX0.jkFOCo0Hp1t_SCJyfkGIARFfFGkZbUf4x3cPWzwaLuI";
 
+const authModes = {
+  signin: { heading: "Sign in to CodeTrack", submit: "Sign in with email", busy: "Signing in…" },
+  signup: { heading: "Create your account", submit: "Create account", busy: "Creating account…" },
+  reset: { heading: "Reset your password", submit: "Send reset link", busy: "Sending reset link…" },
+  recovery: { heading: "Set a new password", submit: "Save new password", busy: "Saving password…" }
+};
+let authMode = "signin";
+let authReady = false;
+let authBusy = false;
+let recoverySession = false;
+const recoveryStorageKey = "codetrack_password_recovery";
+
 function showAuthNotice(message, type = "info") {
-  const el = $("authNotice");
-  if (!el) return;
-  el.className = `auth-notice-box ${type}`;
-  el.textContent = message;
-  el.style.display = "block";
+  const notice = $("authNotice");
+  notice.textContent = message;
+  notice.className = "auth-notice-box " + type;
+  notice.hidden = !message;
 }
 
-function hideAuthNotice() {
-  const el = $("authNotice");
-  if (el) {
-    el.style.display = "none";
-    el.innerHTML = "";
-  }
+function setAuthMode(mode, focus = false) {
+  authMode = mode;
+  const recovery = mode === "recovery";
+  const needsPassword = mode !== "reset";
+  const newPassword = mode === "signup" || recovery;
+  $("authHeading").textContent = authModes[mode].heading;
+  $("authEmailField").hidden = recovery;
+  $("authEmail").disabled = recovery;
+  $("authPasswordField").hidden = !needsPassword;
+  const password = $("authPassword");
+  password.value = "";
+  password.disabled = !needsPassword;
+  password.autocomplete = newPassword ? "new-password" : "current-password";
+  password.minLength = newPassword ? 12 : 0;
+  $("authModeToggle").textContent = recovery ? "Cancel password reset" : mode === "signin" ? "Create an account" : "Back to sign in";
+  $("authForgotPassword").hidden = mode !== "signin";
+  $("googleAuthOption").hidden = mode !== "signin" && mode !== "signup";
+  showAuthNotice(newPassword ? "Use at least 12 characters." : "");
+  updateAuthControls();
+  if (focus) $(recovery ? "authPassword" : "authEmail").focus();
 }
 
-function cleanAuthUrl() {
-  const cleanUrl = window.location.origin + window.location.pathname + "#/dashboard";
-  window.history.replaceState({}, document.title, cleanUrl);
+function updateAuthControls() {
+  const submit = $("emailAuthSubmit");
+  submit.disabled = !authReady || authBusy;
+  submit.textContent = authBusy ? authModes[authMode].busy : authModes[authMode].submit;
+  $("landingGoogleSignInBtn").disabled = !authReady || authBusy;
+  $("authModeToggle").disabled = authBusy;
+  $("authForgotPassword").disabled = authBusy;
 }
 
-function handleInitialRoute() {
-  const hash = window.location.hash;
-  const savedGuest = localStorage.getItem("codetrack_guest_user");
-
-  // If returning from Supabase OAuth redirect, preserve view until session resolves
-  if (hash.includes("access_token") || window.location.search.includes("code=")) {
-    return;
-  }
-
-  if (hash && !hash.startsWith("#/") && $("landingView").style.display !== "none") return;
-  if (hash === "#/dashboard" || (savedGuest && !hash)) {
-    switchView("dashboard");
-  } else {
-    switchView("landing");
-  }
+function handleRoute() {
+  if (!authReady || recoverySession) return;
+  if (location.hash === "#/dashboard") switchView(currentUser ? "dashboard" : "landing");
+  if (location.hash === "#/") switchView("landing");
 }
 
 function switchView(viewName) {
-  const landing = $("landingView");
-  const dashboard = $("dashboardView");
-
-  if (viewName === "dashboard") {
-    if (landing) landing.style.display = "none";
-    if (dashboard) dashboard.style.display = "block";
-    window.location.hash = "#/dashboard";
+  if (viewName === "dashboard" && currentUser && !recoverySession) {
+    $("landingView").style.display = "none";
+    $("dashboardView").style.display = "block";
+    if (location.hash !== "#/dashboard") history.replaceState(null, "", "#/dashboard");
     window.scrollTo(0, 0);
-
     setHandleOwner(currentUser);
     updateDashboardUserUI();
     window.CodeTrackCampus.load(currentUser);
-
-    // Check command center compression state
     updateCommandCenterState();
-
-    // If handles exist, trigger live load
-    const hasHandles = hasGivenDetails();
-    if (hasHandles && !leetcodeData && !codeforcesData && !codechefData && !githubData) {
-      loadProfiles();
-    }
-  } else {
-    if (landing) landing.style.display = "block";
-    if (dashboard) dashboard.style.display = "none";
-    if (window.location.hash === "#/dashboard") {
-      window.location.hash = "#/";
-    }
-    window.scrollTo(0, 0);
-    updateLandingUserUI();
-  }
-}
-
-// ==========================================================================
-// Supabase Authentication & Session Management
-// ==========================================================================
-
-function initSupabase() {
-  const customUrl = localStorage.getItem("codetrack_sb_url") || DEFAULT_SB_URL;
-  const customKey = localStorage.getItem("codetrack_sb_key") || DEFAULT_SB_KEY;
-
-  if (window.supabase) {
-    try {
-      supabaseClient = window.supabase.createClient(customUrl, customKey);
-      checkSupabaseSession();
-    } catch (e) {
-      console.warn("Supabase init failed:", e.message);
-      checkGuestSession();
-    }
-  } else {
-    checkGuestSession();
-  }
-}
-
-async function checkSupabaseSession() {
-  if (!supabaseClient) {
-    checkGuestSession();
+    if (hasGivenDetails() && !leetcodeData && !codeforcesData && !codechefData && !githubData) loadProfiles();
     return;
   }
+  $("landingView").style.display = "block";
+  $("dashboardView").style.display = "none";
+  if (location.hash === "#/dashboard") history.replaceState(null, "", "#/");
 
-  const urlParams = new URLSearchParams(window.location.search);
-  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-
-  // 1. Detect any OAuth error reported in query or hash (e.g. access_denied, invalid_request)
-  const errorMsg = urlParams.get("error_description") || urlParams.get("error") ||
-                   hashParams.get("error_description") || hashParams.get("error");
-  if (errorMsg) {
-    console.warn("OAuth redirect error:", errorMsg);
-    // Clean up URL so page refresh doesn't loop error
-    window.history.replaceState({}, document.title, window.location.origin + window.location.pathname + "#/");
-
-    showAuthNotice(
-      `Google sign-in: ${errorMsg}. Please ensure your Google account is authorized or Google OAuth is enabled in Supabase.`,
-      "error"
-    );
-    checkGuestSession();
-    return;
-  }
-
-  // 2. Detect OAuth code (PKCE) or access_token in URL
-  const code = urlParams.get("code");
-  const hasToken = hashParams.has("access_token");
-
-  if (code || hasToken) {
-    showAuthNotice("Completing Google sign-in…", "info");
-
-    if (code) {
-      try {
-        const { data, error } = await supabaseClient.auth.exchangeCodeForSession(code);
-        if (!error && data?.session?.user) {
-          cleanAuthUrl();
-          hideAuthNotice();
-          handleUserLoggedIn({
-            id: data.session.user.id,
-            name: data.session.user.user_metadata?.full_name || data.session.user.email?.split("@")[0] || "User",
-            email: data.session.user.email,
-            avatar: data.session.user.user_metadata?.avatar_url || "https://api.dicebear.com/7.x/bottts/svg?seed=coder",
-            provider: "google"
-          });
-          return;
-        }
-      } catch (err) {
-        console.warn("Manual exchangeCodeForSession notice:", err.message);
-      }
-    }
-  }
-
-  // 3. Check for existing Supabase session
-  try {
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    if (session?.user) {
-      currentUser = {
-        id: session.user.id,
-        name: session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "User",
-        email: session.user.email,
-        avatar: session.user.user_metadata?.avatar_url || "https://api.dicebear.com/7.x/bottts/svg?seed=coder",
-        provider: "google"
-      };
-      hideAuthNotice();
-      if (window.location.hash === "#/dashboard" || code || hasToken) {
-        cleanAuthUrl();
-        switchView("dashboard");
-      } else {
-        updateLandingUserUI();
-      }
-      return;
-    }
-  } catch (err) {
-    console.warn("Supabase session check error:", err.message);
-  }
-
-  // 4. Listen for auth changes
-  supabaseClient.auth.onAuthStateChange((event, session) => {
-    if (session?.user) {
-      currentUser = {
-        id: session.user.id,
-        name: session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "User",
-        email: session.user.email,
-        avatar: session.user.user_metadata?.avatar_url || "https://api.dicebear.com/7.x/bottts/svg?seed=coder",
-        provider: "google"
-      };
-      cleanAuthUrl();
-      hideAuthNotice();
-      if (window.location.hash === "#/dashboard" || event === "SIGNED_IN") {
-        switchView("dashboard");
-      } else {
-        updateLandingUserUI();
-      }
-    } else if (event === "SIGNED_OUT") {
-      handleUserLoggedOut();
-    }
-  });
-
-  // 5. Safety timeout if OAuth callback was requested but not resolved in 4 seconds
-  if (code || hasToken) {
-    setTimeout(async () => {
-      if (!currentUser) {
-        const { data: { session } } = await supabaseClient.auth.getSession().catch(() => ({ data: {} }));
-        if (session?.user) {
-          cleanAuthUrl();
-          hideAuthNotice();
-          handleUserLoggedIn({
-            id: session.user.id,
-            name: session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "User",
-            email: session.user.email,
-            avatar: session.user.user_metadata?.avatar_url || "https://api.dicebear.com/7.x/bottts/svg?seed=coder",
-            provider: "google"
-          });
-        } else {
-          showAuthNotice("Google session verification took longer than expected. Please try clicking 'Continue with Google' again.", "error");
-        }
-      }
-    }, 4000);
-  } else {
-    checkGuestSession();
-  }
-}
-
-function checkGuestSession() {
-  const savedGuest = localStorage.getItem("codetrack_guest_user");
-  if (savedGuest) {
-    try {
-      currentUser = JSON.parse(savedGuest);
-    } catch {
-      currentUser = null;
-    }
-  }
   updateLandingUserUI();
 }
 
-async function handleGoogleLogin() {
-  hideAuthNotice();
+function accountFromSession(session) {
+  const user = session?.user;
+  if (!user || user.is_anonymous) return null;
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.user_metadata?.full_name || user.email?.split("@")[0] || "Coder",
+    provider: user.app_metadata?.provider
+  };
+}
 
-  if (window.location.protocol === "file:") {
-    showAuthNotice("Open CodeTrack through its web server to sign in with Google.", "error");
-    return;
-  }
+function restoreRecovery(session) {
+  currentUser = accountFromSession(session);
+  recoverySession = true;
+  sessionStorage.setItem(recoveryStorageKey, currentUser.id);
+  switchView("landing");
+  setAuthMode("recovery", true);
+}
 
-  if (!supabaseClient) {
-    try {
-      supabaseClient = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
-    } catch (e) {
-      showAuthNotice("Could not connect to Supabase: " + e.message, "error");
-      return;
-    }
-  }
+function enterDashboard(session) {
+  currentUser = accountFromSession(session);
+  recoverySession = false;
+  sessionStorage.removeItem(recoveryStorageKey);
+  setAuthMode("signin");
+  switchView("dashboard");
+}
 
-  const btn = $("landingGoogleSignInBtn");
-  const gText = $("googleBtnText");
-  const origText = gText ? gText.textContent : "Continue with Google";
-  if (btn) btn.disabled = true;
-  if (gText) gText.textContent = "Connecting to Google...";
+async function initSupabase() {
+  const url = new URL(location.href);
+  const fragment = new URLSearchParams(url.hash.slice(1));
+  const returning = fragment.has("access_token") || url.searchParams.has("code");
+  const failedLink = fragment.has("error") || fragment.has("error_code") ||
+    url.searchParams.has("error") || url.searchParams.has("error_code");
+  let initialRecovery = false;
 
   try {
-    const redirectUrl = window.location.origin + window.location.pathname;
-    const { data, error } = await supabaseClient.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: redirectUrl,
-        queryParams: {
-          access_type: "offline",
-          prompt: "consent"
+    supabaseClient = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") initialRecovery = true;
+      if (!authReady) return;
+      setTimeout(() => {
+        if (event === "PASSWORD_RECOVERY") {
+          history.replaceState(null, "", location.pathname);
+          restoreRecovery(session);
+        } else if (event === "SIGNED_OUT") {
+          handleUserLoggedOut();
+        } else if (event === "SIGNED_IN" && !recoverySession && !authBusy) {
+          const account = accountFromSession(session);
+          if (account?.id !== currentUser?.id) {
+            currentUser = account;
+            updateLandingUserUI();
+            if (location.hash === "#/dashboard") switchView("dashboard");
+          }
         }
-      }
+      }, 0);
     });
-
+    const { data, error } = await supabaseClient.auth.getSession();
     if (error) throw error;
-    if (data?.url) {
-      window.location.href = data.url;
+    authReady = true;
+    updateAuthControls();
+    if (returning || failedLink) history.replaceState(null, "", location.pathname);
+
+    const account = accountFromSession(data.session);
+    const resumingRecovery = !returning && account && sessionStorage.getItem(recoveryStorageKey) === account.id;
+    if (account && (initialRecovery || (returning && fragment.get("type") === "recovery") || resumingRecovery)) {
+      restoreRecovery(data.session);
+    } else if (returning && !failedLink && accountFromSession(data.session)) {
+      enterDashboard(data.session);
+    } else {
+      currentUser = accountFromSession(data.session);
+      if (url.hash === "#/dashboard") switchView(currentUser ? "dashboard" : "landing");
+      else updateLandingUserUI();
+      if (failedLink || (returning && !currentUser)) showAuthNotice("That sign-in link could not be used. Request a new link and try again.", "error");
     }
-  } catch (err) {
-    console.error("Google sign in error:", err);
-    if (btn) btn.disabled = false;
-    if (gText) gText.textContent = origText;
-
-    showAuthNotice(`Google sign-in: ${err.message}`, "error");
+  } catch {
+    if (returning || failedLink) history.replaceState(null, "", location.pathname);
+    switchView("landing");
+    if (supabaseClient && (returning || failedLink)) {
+      authReady = true;
+      updateAuthControls();
+      showAuthNotice("That sign-in link could not be used. Request a new link and try again.", "error");
+    } else {
+      showAuthNotice("Sign-in is temporarily unavailable. Reload the page to try again.", "error");
+    }
   }
 }
 
-function handleGuestLogin() {
-  const guest = {
-    name: "Alex Coder",
-    email: "alex.coder@example.com",
-    avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=alexcoder",
-    provider: "guest"
+function authErrorMessage(error, mode) {
+  const messages = {
+    invalid_credentials: "That email and password did not match.",
+    email_not_confirmed: "Confirm your email using the link in your inbox, then sign in.",
+    weak_password: "Choose a stronger password and try again.",
+    same_password: "Choose a password you haven’t used for this account.",
+    over_email_send_rate_limit: "Please wait a minute before requesting another email.",
+    over_request_rate_limit: "Too many attempts. Wait a minute and try again.",
+    signup_disabled: "New accounts are temporarily unavailable.",
+    email_address_not_authorized: "Email delivery is unavailable for this address. You can continue with Google.",
+    smtp_error: "CodeTrack couldn’t send email right now. Try again later.",
+    session_not_found: "Your reset session expired. Request a new password reset link."
   };
-  currentUser = guest;
-  localStorage.setItem("codetrack_guest_user", JSON.stringify(guest));
-
-  // If no handles filled yet, preload demo handles
-  setHandleOwner(guest);
-  if (!hasGivenDetails()) {
-    applyPreset("tourist");
-  }
-
-  // Switch cleanly to the fresh dashboard webpage view
-  switchView("dashboard");
+  return messages[error?.code] || (mode === "signin"
+    ? "Sign-in failed. Check your connection and try again."
+    : "CodeTrack couldn’t complete that request. Try again.");
 }
 
-function handleUserLoggedIn(user) {
-  currentUser = user;
-  switchView("dashboard");
+async function handleEmailAuth(event) {
+  event.preventDefault();
+  if (!authReady || authBusy) return;
+  const mode = authMode;
+  const email = $("authEmail").value.trim();
+  const password = $("authPassword").value;
+  const redirectTo = new URL("/", location.origin).href;
+  const auth = supabaseClient.auth;
+  authBusy = true;
+  showAuthNotice("");
+  updateAuthControls();
+  try {
+    let result;
+    if (mode === "recovery") result = await auth.updateUser({ password });
+    else if (mode === "reset") result = await auth.resetPasswordForEmail(email, { redirectTo });
+    else if (mode === "signup") result = await auth.signUp({ email, password, options: { emailRedirectTo: redirectTo } });
+    else result = await auth.signInWithPassword({ email, password });
+    if (result.error) throw result.error;
+    if (mode === "reset") showAuthNotice("If that account exists, you’ll receive a password reset link.");
+    else if (mode === "signup" && !result.data.session) {
+      setAuthMode("signin");
+      showAuthNotice("Check your inbox for the confirmation link. If you already have an account, you can sign in.");
+    } else if (mode === "recovery") {
+      const { data, error } = await auth.getSession();
+      if (error) throw error;
+      enterDashboard(data.session);
+    } else enterDashboard(result.data.session);
+  } catch (error) {
+    showAuthNotice(authErrorMessage(error, mode), "error");
+  } finally {
+    authBusy = false;
+    updateAuthControls();
+  }
+}
+
+async function handleGoogleLogin() {
+  if (!authReady || authBusy) return;
+  authBusy = true;
+  updateAuthControls();
+  $("googleBtnText").textContent = "Opening Google…";
+  showAuthNotice("");
+  try {
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: new URL("/", location.origin).href }
+    });
+    if (error) throw error;
+  } catch {
+    authBusy = false;
+    $("googleBtnText").textContent = "Continue with Google";
+    updateAuthControls();
+    showAuthNotice("Couldn’t open Google sign-in. Try again.", "error");
+  }
+}
+
+function setupAuth() {
+  $("emailAuthForm").addEventListener("submit", handleEmailAuth);
+  $("authModeToggle").addEventListener("click", () => {
+    if (authMode === "recovery") signOut();
+    else setAuthMode(authMode === "signin" ? "signup" : "signin", true);
+  });
+  $("authForgotPassword").addEventListener("click", () => setAuthMode("reset", true));
+  $("landingGoogleSignInBtn").addEventListener("click", handleGoogleLogin);
+  window.addEventListener("pageshow", event => {
+    if (!event.persisted || $("googleBtnText").textContent !== "Opening Google…") return;
+    authBusy = false;
+    $("googleBtnText").textContent = "Continue with Google";
+    updateAuthControls();
+  });
 }
 
 function handleUserLoggedOut() {
   currentUser = null;
+  recoverySession = false;
+  sessionStorage.removeItem(recoveryStorageKey);
   window.CodeTrackCampus.load(null);
   setHandleOwner(null);
-  localStorage.removeItem("codetrack_guest_user");
+  setAuthMode("signin");
   switchView("landing");
 }
 
 function updateDashboardUserUI() {
-  if (currentUser) {
-    if ($("dashUserAvatar")) $("dashUserAvatar").src = currentUser.avatar || "https://api.dicebear.com/7.x/bottts/svg?seed=coder";
-    if ($("dashUserName")) $("dashUserName").textContent = currentUser.name || "Coder";
-  } else {
-    $("dashUserAvatar").src = "assets/codetrack.svg";
-    $("dashUserName").textContent = "Guest";
-  }
+  $("dashUserAvatar").src = "assets/codetrack.svg";
+  $("dashUserName").textContent = currentUser.name;
 }
 
 function updateLandingUserUI() {
-  const signedInState = $("landingSignedInState");
-  const signedOutState = $("landingSignedOutState");
-  const navLoginBtn = $("navLoginTriggerBtn");
-  const navDashBtn = $("navGoToDashboardBtn");
-
-  if (currentUser) {
-    if (signedInState) signedInState.style.display = "block";
-    if (signedOutState) signedOutState.style.display = "none";
-    if (navLoginBtn) navLoginBtn.style.display = "none";
-    if (navDashBtn) navDashBtn.style.display = "inline-flex";
-
-    if ($("landingUserAvatar")) {
-      $("landingUserAvatar").src = currentUser.avatar || "https://api.dicebear.com/7.x/bottts/svg?seed=coder";
-    }
-    if ($("landingUserName")) {
-      $("landingUserName").textContent = currentUser.name ? `Welcome back, ${currentUser.name}` : "Welcome back";
-    }
-    if ($("landingUserEmail")) {
-      $("landingUserEmail").textContent = currentUser.provider === "guest" ? "Guest session" : currentUser.email || "Google account connected";
-    }
-  } else {
-    if (signedInState) signedInState.style.display = "none";
-    if (signedOutState) signedOutState.style.display = "block";
-    if (navLoginBtn) navLoginBtn.style.display = "inline-flex";
-    if (navDashBtn) navDashBtn.style.display = "none";
+  const signedIn = Boolean(currentUser) && !recoverySession;
+  $("landingSignedInState").style.display = signedIn ? "block" : "none";
+  $("landingSignedOutState").style.display = signedIn ? "none" : "block";
+  $("navLoginTriggerBtn").style.display = signedIn ? "none" : "inline-flex";
+  $("navGoToDashboardBtn").style.display = signedIn ? "inline-flex" : "none";
+  if (signedIn) {
+    $("authHeading").textContent = "Welcome back";
+    $("landingUserAvatar").src = "assets/codetrack.svg";
+    $("landingUserName").textContent = currentUser.name;
+    $("landingUserEmail").textContent = currentUser.email || "";
   }
 }
 
-function signOut() {
-  if (supabaseClient) {
-    supabaseClient.auth.signOut().catch(() => {});
+async function signOut() {
+  try {
+    const { error } = await supabaseClient.auth.signOut({ scope: "local" });
+    if (error) throw error;
+    handleUserLoggedOut();
+  } catch {
+    switchView("landing");
+    showAuthNotice("Sign-out did not complete. Please try again.", "error");
   }
-  handleUserLoggedOut();
 }
 
 // ==========================================================================
@@ -617,13 +508,10 @@ function setupEventListeners() {
     if (!link) return;
     event.preventDefault();
     if (currentUser) switchView("dashboard");
-    else handleGuestLogin();
+    else $(authMode === "recovery" ? "authPassword" : "authEmail").focus();
   });
 
-  $("navLoginTriggerBtn").addEventListener("click", () => $("landingGoogleSignInBtn").focus());
-
-  $("landingGoogleSignInBtn")?.addEventListener("click", handleGoogleLogin);
-  $("landingGuestBtn").addEventListener("click", handleGuestLogin);
+  $("navLoginTriggerBtn").addEventListener("click", () => $(authMode === "recovery" ? "authPassword" : "authEmail").focus());
   $("activitySource").addEventListener("change", renderCombinedDashboard);
   $("landingSignOutBtn")?.addEventListener("click", signOut);
 
@@ -675,13 +563,13 @@ function setupEventListeners() {
     if (event.target === event.currentTarget) closeShareModal();
   });
 
-  // Profile Loading & Presets
+  // Profile loading
   $("profileForm").addEventListener("submit", event => {
     event.preventDefault();
     loadProfiles();
   });
   $("refreshPlatformsBtn")?.addEventListener("click", () => loadProfiles());
-  $("presetClear")?.addEventListener("click", () => clearAll());
+  $("clearHandlesBtn")?.addEventListener("click", () => clearAll());
 
   // Contest Filtering Tabs
   document.querySelectorAll(".filter-tab").forEach((tab) => {
@@ -734,7 +622,7 @@ function saveHandles() {
   const identity = handleOwner;
   const handles = getWorkspaceHandles();
   localStorage.setItem(handleStorageKey(), JSON.stringify(handles));
-  if (identity !== "guest") syncHandleWrite(identity, handles);
+  syncHandleWrite(identity, handles);
 }
 
 function syncHandleWrite(identity, handles) {
@@ -781,7 +669,7 @@ async function loadAccountHandles(identity, local, version) {
 }
 
 function setHandleOwner(user) {
-  const identity = user?.id || (user?.provider === "guest" ? "guest" : null);
+  const identity = user?.id || null;
   if (identity === handleOwner) return;
   handleOwner = identity;
   handleEditVersion++;
@@ -791,7 +679,7 @@ function setHandleOwner(user) {
   if (identity) {
     try {
       const existing = localStorage.getItem(handleStorageKey());
-      const legacy = identity !== "guest" && !existing ? localStorage.getItem("codetrack_saved_handles") : null;
+      const legacy = !existing ? localStorage.getItem("codetrack_saved_handles") : null;
       handles = JSON.parse(existing || legacy || "{}");
       if (legacy) {
         localStorage.setItem(handleStorageKey(), legacy);
@@ -810,38 +698,6 @@ function setHandleOwner(user) {
   renderContests();
   updatePlatformLinkBadges();
   if (user?.id) loadAccountHandles(identity, handles, handleEditVersion);
-}
-
-function applyPreset(name) {
-  if (name === "tourist") {
-    $("leetcodeUser").value = "neal_wu";
-    $("codeforcesUser").value = "tourist";
-    $("codechefUser").value = "gennady.korotkevich";
-    $("githubUser").value = "torvalds";
-  } else if (name === "nealwu") {
-    $("leetcodeUser").value = "neal_wu";
-    $("codeforcesUser").value = "neal";
-    $("codechefUser").value = "tourist";
-    $("githubUser").value = "nealwu";
-  } else if (name === "striver") {
-    $("leetcodeUser").value = "takeUforward";
-    $("codeforcesUser").value = "striver_79";
-    $("codechefUser").value = "takeUforward";
-    $("githubUser").value = "striver79";
-  } else if (name === "colin") {
-    $("leetcodeUser").value = "ColinGalen";
-    $("codeforcesUser").value = "ColinGalen";
-    $("codechefUser").value = "colingalen";
-    $("githubUser").value = "colingalen";
-  } else if (name === "benq") {
-    $("leetcodeUser").value = "benq";
-    $("codeforcesUser").value = "benq";
-    $("codechefUser").value = "benq";
-    $("githubUser").value = "bqi343";
-  }
-  saveHandles();
-  updatePlatformLinkBadges();
-  loadProfiles();
 }
 
 function clearAll() {
@@ -967,7 +823,7 @@ async function loadProfiles() {
 }
 
 function setLoadingState(isLoading) {
-  for (const id of ["loadBtn", "quickSyncBtn", "refreshPlatformsBtn", "presetClear",
+  for (const id of ["loadBtn", "quickSyncBtn", "refreshPlatformsBtn", "clearHandlesBtn",
     "leetcodeUser", "codeforcesUser", "codechefUser", "githubUser"]) {
     $(id).disabled = isLoading;
   }

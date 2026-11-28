@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#c9f374"/><path d="m15 12-8 8 8 8m10-16 8 8-8 8" fill="none" stroke="#151e14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <title>CodeTrack</title>
+  <rect width="96" height="96" rx="24" fill="#1D2B1B"/>
+  <path d="M58 31a22 22 0 1 0 0 34" fill="none" stroke="#C9F374" stroke-width="10" stroke-linecap="round"/>
+  <path d="m49 53 9-9 8 6 12-14" fill="none" stroke="#F4F8EC" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="78" cy="36" r="4.5" fill="#F4F8EC"/>
+</svg>

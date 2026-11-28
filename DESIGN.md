@@ -51,11 +51,6 @@ colors:
   preview-muted: '#aebba7'
   preview-line: '#3a4635'
   preview-accent: '#c9f374'
-  preview-heat-0: '#364131'
-  preview-heat-1: '#49613d'
-  preview-heat-2: '#668b4d'
-  preview-heat-3: '#93bd5e'
-  preview-heat-4: '#c9f374'
 typography:
   display:
     fontFamily: Manrope, system-ui, sans-serif
@@ -99,7 +94,7 @@ rounded:
   button: 9px
   share-preview: 12px
   panel: 14px
-  product-preview: 16px
+  auth-panel: 16px
 spacing:
   heatmap-gap: 3px
   tag-gap: 4px
@@ -163,10 +158,10 @@ components:
     textColor: '{colors.light-ink}'
     rounded: '{rounded.panel}'
     padding: 14px
-  product-preview:
-    backgroundColor: '{colors.preview-surface}'
-    textColor: '{colors.preview-ink}'
-    rounded: '{rounded.product-preview}'
+  auth-panel:
+    backgroundColor: '{colors.light-surface}'
+    textColor: '{colors.light-ink}'
+    rounded: '{rounded.auth-panel}'
   heatmap:
     backgroundColor: '{colors.light-surface}'
     textColor: '{colors.light-ink}'
@@ -182,11 +177,11 @@ components:
 
 CodeTrack uses a pale green canvas and a compact hierarchy to keep coding metrics, dates, and platform names easy to scan. Manrope carries the interface from the landing headline to dashboard labels. Tabular figures and quiet rules organize values into rows and columns.
 
-The dark product preview shows the same data patterns in a self-contained sample. The workspace opens in light mode by default and remembers a manually selected theme. Both workspace themes keep the same layout and geometry.
+The workspace opens in light mode by default and remembers a manually selected theme. Both workspace themes keep the same layout and geometry.
 
 **Key Characteristics**
 
-- Pale green and evergreen surfaces with lime accents in the product preview and dark theme.
+- Pale green and evergreen surfaces with lime accents in the logo and dark theme.
 - Tabular figures, close-set headings, and compact supporting labels.
 - Thin rules around panels and between related rows and metrics.
 
@@ -195,7 +190,7 @@ The dark product preview shows the same data patterns in a self-contained sample
 ### Primary
 
 - Use deep evergreen for light-mode primary actions. Use lime with dark text for dark-mode primary actions. Each mode has a corresponding hover fill and keyboard focus color.
-- Use the theme accent for emphasis, including the landing headline accent, metric icons, and registration links. Preview Lime marks the active preview tab and the sample-data indicator.
+- Use the theme accent for emphasis, including the landing headline accent, metric icons, and registration links.
 
 ### Secondary
 
@@ -203,11 +198,11 @@ Use paired foreground and fill colors for positive, caution, and error states. P
 
 ### Tertiary
 
-The activity calendar maps activity density from level 0 through level 4. The dashboard has a five-step ramp for each color mode. The landing preview has its own five-step ramp, fixed to the evergreen preview surface.
+The activity calendar maps activity density from level 0 through level 4. The dashboard has a five-step ramp for each color mode.
 
 ### Neutral
 
-The light theme uses a pale page with white panels and a subtly green rule color. The dark theme uses evergreen page and panel tones with pale text and muted green-gray supporting text. The fixed preview and share card pair their evergreen fill with pale foreground, secondary text, and rules.
+The light theme uses a pale page with white panels and a subtly green rule color. The dark theme uses evergreen page and panel tones with pale text and muted green-gray supporting text. The share card pairs its evergreen fill with pale foreground, secondary text, and rules.
 
 ## Typography
 
@@ -216,13 +211,13 @@ Manrope is self-hosted as a variable font with weights 400–800. The fallback s
 - Use the display style for the landing headline. Its compact line height and negative tracking keep short phrases together. The headline shrinks at the 900px, 520px, and 360px breakpoints.
 - Use headline for the workspace page title. Use title for dashboard section headings.
 - Use body for descriptions and general interface text. Keep explanatory labels and metric captions in the smaller supporting sizes shown in the dashboard.
-- Use the metric style for prominent workspace values. Preview counters use their own slightly looser line height.
+- Use the metric style for prominent workspace values.
 
 **The Tabular Figures Rule.** Use tabular figures in comparable data, including summary metrics, ranks, ratings, and share statistics.
 
 ## Layout
 
-The landing is centered inside a 1,280px maximum width with fluid side gutters. At desktop sizes, copy and the wider product preview share a two-column hero. Integrations use a ruled band, and the features section pairs an introduction with divided feature rows.
+The landing is centered inside a 1,280px maximum width with fluid side gutters. At desktop sizes, the headline and sign-in panel share a two-column hero. Integrations use a ruled band, and the features section pairs an introduction with divided feature rows.
 
 The dashboard uses a sticky 218px side rail, a top toolbar, and a main column capped at 1,480px. The main column uses fluid horizontal padding (20–56px). The connection editor, four-cell overview, platform cards, heatmap, and contest sections form a vertical flow. Overview cells share a panel and use internal dividers. The overview has four columns on desktop. Forms and platform cards begin with four columns and the contest schedule begins with three.
 
@@ -234,13 +229,13 @@ The dashboard uses a sticky 218px side rail, a top toolbar, and a main column ca
 
 ## Elevation & Depth
 
-The landing preview uses a soft ambient shadow. The share dialog uses a dark backdrop, while its card has the same evergreen palette as the landing preview. Dashboard surfaces use tonal layering and fine borders.
+The sign-in panel uses a thin border. The share dialog uses a dark backdrop and an evergreen card. Dashboard surfaces use tonal layering and fine borders.
 
-**The Dashboard Surface Rule.** Use background fills and thin rules to define dashboard groups. The landing preview carries the ambient shadow.
+**The Dashboard Surface Rule.** Use background fills and thin rules to define dashboard groups.
 
 ## Shapes
 
-Use gently rounded dashboard panels (14px) and a slightly softer clipped product preview (16px). Controls use small corners (8px for inputs and dashboard navigation, 9px for standard buttons). Data tags use tight corners (5px), and calendar cells use a slight curve (2px). Circles identify compact status dots and user avatars. The CodeTrack mark pairs a lime tile with a dark angle-bracket glyph.
+Use gently rounded dashboard panels (14px) and a slightly softer sign-in panel (16px). Controls use small corners (8px for inputs and dashboard navigation, 9px for standard buttons). Data tags use tight corners (5px), and calendar cells use a slight curve (2px). Circles identify compact status dots and user avatars. The CodeTrack mark pairs a lime C and an ascending line with an evergreen tile.
 
 ## Components
 
@@ -264,16 +259,15 @@ Platform and schedule cards use a bordered surface with 14px corners and 14px pa
 
 Landing navigation uses compact text links with underline on hover. Dashboard navigation pairs labels with stroke icons and uses a subtle fill on hover and a positive tint for the current section. At narrow widths the dashboard navigation moves above the toolbar and becomes a five-column text row.
 
-### Sample preview and activity calendar
+### Activity calendar
 
-The sample preview keeps its dark finish across themes. It uses a labeled sample indicator, a row of three metrics, and underlined active controls for Activity, Platforms, and Contests. The Activity preview shows 20 weeks. The full dashboard calendar lays out 53 weeks in seven rows. Weekday labels stay pinned while the calendar scrolls horizontally. Pair cell intensity with a legend to make the scale explicit.
+The full dashboard calendar lays out 53 weeks in seven rows. Weekday labels stay pinned while the calendar scrolls horizontally. Pair cell intensity with a legend to make the scale explicit.
 
 ## Do's and Don'ts
 
 - Do align comparable figures and enable tabular numerals for metrics, ranks, and ratings.
 - Do pair a status color with visible wording or a numeric sign.
-- Do keep the Sample data label visible in every preview tab.
-- Do preserve visible keyboard focus in both workspace themes and in the preview.
+- Do preserve visible keyboard focus in both themes.
 - Don’t turn each overview value into its own floating card. Group the values inside one ruled panel.
 - Don’t use green intensity to communicate status severity. The activity ramp indicates amount of activity.
 - Don’t clip the dashboard activity calendar at narrow widths. Keep the horizontal scroll area available.
