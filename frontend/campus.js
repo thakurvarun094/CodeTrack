@@ -13,7 +13,7 @@
   const take = result => { if (result.error) throw result.error; return result.data; };
   const options = (rows, current, empty) => (empty ? `<option value="">${empty}</option>` : "") + rows.map(([id,name]) =>
     `<option value="${escape(id)}" ${String(id) === String(current) ? "selected" : ""}>${escape(name)}</option>`).join("");
-  let account, membership, snapshot, organizer, loading, pending, notice, settings, tab, filters;
+  let account, membership, snapshot, organizer, loading, loadError, pending, notice, settings, tab, filters;
   let events = [], joined = [], contests = [];
   let version = 0;
 
@@ -21,6 +21,7 @@
     const identity = account.id;
     const run = ++version;
     loading = true;
+    loadError = "";
     render();
     try {
       const own = await supabaseClient.from("ct_members").select("*").eq("user_id", identity).maybeSingle();
@@ -42,8 +43,12 @@
       joined = entries;
       organizer = roles.length > 0;
       currentCollege = current;
-    } catch {
-      if (run === version) notice = "Campus data is unavailable. Check the connection and try again.";
+    } catch (error) {
+      if (run === version) {
+        loadError = ["PGRST202", "PGRST205", "42P01", "42883"].includes(error?.code)
+          ? "College Hub setup is incomplete. The server needs the Supabase migrations before classmates can load."
+          : "Campus data is unavailable. Try loading it again.";
+      }
     } finally {
       if (run === version) { loading = false; render(); }
     }
@@ -70,7 +75,7 @@
     currentCollege = null;
     events = []; joined = [];
     organizer = loading = pending = settings = false;
-    notice = "";
+    notice = loadError = "";
     tab = "overview";
     filters = { branch: "", year: "", period: "week", metric: "Solves" };
     if (user?.id) refresh();
@@ -116,7 +121,10 @@
   function classmates() {
     const students = (snapshot?.roster || []).filter(row => row.directory)
       .sort((a,b) => a.name.localeCompare(b.name));
-    if (!students.length) return "<h3>Classmates</h3><p>Classmates appear here when they opt into your college directory.</p>";
+    if (!students.length) {
+      return `<h3>Classmates</h3><p>No students at your college have chosen to appear in the directory yet.</p>
+        ${membership.show_directory ? "" : '<button type="button" class="btn-outline btn-sm" data-campus-action="settings">Manage directory visibility</button>'}`;
+    }
     return `<h3>Classmates</h3><p>Students from your college who chose to appear in the directory.</p>
       <div class="workspace-fields classmate-filter"><label>Find a classmate<input type="search" name="classmate-search" placeholder="Name, branch, or graduation year" autocomplete="off" maxlength="100"></label></div>
       <p data-classmate-empty hidden>No classmates match your search.</p>
@@ -217,15 +225,16 @@
     const tabs = { overview: "Campus overview", classmates: "Classmates", activities: "Groups and challenges", contests: "Contest watchlist", competition: "Inter-college" };
     const views = { overview, classmates, activities, contests: watchlist, competition };
     const guest = account?.provider === "guest";
-    const panel = loading ? '<p aria-busy="true">Loading campus data…</p>' : guest
+    const panel = loading ? '<p aria-busy="true">Loading campus data…</p>' : loadError
+      ? '<button type="button" class="btn-outline btn-sm" data-campus-action="retry">Retry loading</button>' : guest
       ? `<h3>Find your college</h3><p>Browse the directory as a guest. Sign in to join a college and see campus activity.</p>
          <form data-campus-form="guest-college">${directory.markup}<button type="submit" class="btn-primary">Save selection on this device</button></form>`
       : !account?.id ? "<p>Sign in to join a college and see campus activity.</p>"
       : !membership || settings ? membershipForm() : views[tab]();
     root().innerHTML = `<header class="workspace-heading"><div><h2>College Hub</h2><p>${college ? escape(collegeLabel(college)) : "Find your campus and practice with classmates."}</p></div>
-      ${membership ? `<div class="workspace-actions"><button class="btn-outline btn-sm" data-campus-action="settings">${settings ? "Back to campus" : "Campus settings"}</button><button class="btn-outline btn-sm" data-campus-action="sync">Sync campus scores</button></div>` : ""}
-      </header>${membership && !settings ? `<nav class="workspace-tabs" aria-label="College Hub sections">${Object.entries(tabs).map(([id,label]) => `<button class="filter-tab ${id === tab ? "active" : ""}" data-campus-tab="${id}" aria-pressed="${id === tab}">${label}</button>`).join("")}</nav>` : ""}
-      <div class="workspace-panel"><p class="workspace-notice" data-campus-notice role="status" tabindex="-1">${escape(notice)}</p>${notice.startsWith("Campus data is unavailable") && account?.id ? '<button class="btn-outline btn-sm" data-campus-action="retry">Retry loading</button>' : ""}${panel}</div>`;
+      ${membership && !loadError ? `<div class="workspace-actions"><button class="btn-outline btn-sm" data-campus-action="settings">${settings ? "Back to campus" : "Campus settings"}</button><button class="btn-outline btn-sm" data-campus-action="sync">Sync campus scores</button></div>` : ""}
+      </header>${membership && !settings && !loadError ? `<nav class="workspace-tabs" aria-label="College Hub sections">${Object.entries(tabs).map(([id,label]) => `<button class="filter-tab ${id === tab ? "active" : ""}" data-campus-tab="${id}" aria-pressed="${id === tab}">${label}</button>`).join("")}</nav>` : ""}
+      <div class="workspace-panel"><p class="workspace-notice" data-campus-notice role="status" tabindex="-1">${escape(loadError || notice)}</p>${panel}</div>`;
     const picker = root().querySelector("[data-college-directory]");
     if (picker && !pending && !loading) {
       let initial = currentCollege;
