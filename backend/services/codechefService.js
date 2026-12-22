@@ -117,6 +117,7 @@ export async function getCodechef(handle) {
 
   // Contest history & contest ranking algorithm
   let contests = [];
+  let activityAvailable = false;
   let bestRank = null;
   let latestRank = null;
   const allRatingMatch = html.match(/var\s+all_rating\s*=\s*(\[[^;]+\]);/);
@@ -141,9 +142,10 @@ export async function getCodechef(handle) {
           rank: isNaN(rankNum) ? c.rank : rankNum,
           rating: isNaN(currentRating) ? 0 : currentRating,
           ratingChange,
-          date: contestDate || new Date().toISOString()
+          date: contestDate || null
         };
       });
+      activityAvailable = true;
 
       // Valid positive ranks
       const validRanks = contests
@@ -191,6 +193,7 @@ export async function getCodechef(handle) {
     contestsParticipated: contests.length,
     totalSolved,
     activity,
+    activityAvailable,
     contests: contests.slice(-25).reverse(), // Newest contests first
     profileUrl: url,
     lastUpdated: new Date().toISOString()

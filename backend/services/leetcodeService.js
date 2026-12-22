@@ -53,6 +53,7 @@ export async function getLeetcode(username) {
       userContestRankingHistory(username: $username) {
         attended
         ranking
+        rating
         contest { title startTime }
       }
       userContestRanking(username: $username) {
@@ -76,14 +77,16 @@ export async function getLeetcode(username) {
   }
 
   let activity = {};
+  let activityAvailable = false;
   try {
-    const calendar = JSON.parse(user.submissionCalendar || "{}");
+    const calendar = JSON.parse(user.submissionCalendar);
     for (const [timestamp, count] of Object.entries(calendar)) {
       const date = new Date(Number(timestamp) * 1000)
         .toISOString()
         .slice(0, 10);
       activity[date] = Number(count);
     }
+    activityAvailable = true;
   } catch {
     activity = {};
   }
@@ -107,6 +110,8 @@ export async function getLeetcode(username) {
     topPercentage: contest?.topPercentage ?? null,
     totalParticipants: contest?.totalParticipants ?? null,
     activity,
+    activityAvailable,
+    solvesAvailable: Array.isArray(data.recentAcSubmissionList),
     recentSubmissions: data.recentAcSubmissionList || [],
     contests: (data.userContestRankingHistory || [])
       .filter(row => row.attended && row.contest?.title && Number.isFinite(row.contest.startTime) && row.contest.startTime > 0)
@@ -114,6 +119,7 @@ export async function getLeetcode(username) {
       .map(row => ({
         slug: row.contest.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
         rank: row.ranking,
+        rating: row.rating,
         date: new Date(row.contest.startTime * 1000).toISOString()
       })),
     lastUpdated: new Date().toISOString()
