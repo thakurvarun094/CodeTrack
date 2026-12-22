@@ -23,28 +23,6 @@
 .overview-card { padding-block: 20px; }
 .overview-card.highlight-card { background: var(--good-bg); }
 .overview-card.highlight-card .overview-icon { color: var(--good); }
-.progress-comparison .section-title-row { flex-wrap: wrap; gap: 10px; }
-.comparison-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-.comparison-panel table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.comparison-panel :is(th, td) { padding: 10px 16px; text-align: right; border-bottom: 1px solid var(--line); }
-.comparison-panel th { font-size: .84rem; font-weight: 750; }
-.comparison-panel th:first-child { text-align: left; }
-.comparison-panel :is(small, p) { display: block; color: var(--muted); font-size: .78rem; font-weight: 500; }
-.comparison-panel p { padding: 10px 16px; }
-.comparison-panel td:nth-child(3) { font-weight: 800; }
-.comparison-panel td:last-child { font-size: .85rem; font-weight: 750; }
-@media (max-width: 540px) {
-  .comparison-panel table { table-layout: fixed; }
-  .comparison-panel thead th { vertical-align: bottom; text-wrap: balance; }
-  .comparison-panel :is(th, td) { padding: 9px 5px; font-size: .8rem; }
-  .comparison-panel :is(th, td):first-child { padding-left: 10px; }
-  .comparison-panel :is(th, td):last-child { padding-right: 10px; width: 23%; }
-  .comparison-panel small { margin-top: 4px; font-size: .72rem; }
-  .comparison-panel p { padding: 10px; }
-}
-@media (max-width: 365px) {
-  .progress-comparison .contest-filter-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
-}
 .platform-card { padding: 16px; display: grid; grid-template-rows: auto auto auto 1fr; }
 .platform-card-header { margin-bottom: 10px; }
 .platform-card .platform-main-metric { padding: 10px 11px; margin: 0 0 8px; border-radius: 9px; background: var(--subtle); }

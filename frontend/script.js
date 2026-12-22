@@ -695,10 +695,9 @@ function setupEventListeners() {
   $("clearHandlesBtn")?.addEventListener("click", () => clearAll());
 
   // Contest Filtering Tabs
-  const contestFilters = document.querySelectorAll(".filter-tab[data-filter]");
-  contestFilters.forEach((tab) => {
+  document.querySelectorAll(".filter-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
-      contestFilters.forEach((item) => {
+      document.querySelectorAll(".filter-tab").forEach((item) => {
         item.classList.toggle("active", item === tab);
         item.setAttribute("aria-pressed", String(item === tab));
       });
@@ -1099,7 +1098,6 @@ function renderCombinedDashboard() {
 
   const { activeDays, streak } = activityStats(merged);
   renderProgressPreview(merged, totalProblemsSolved, totalContests, streak);
-  renderProgressComparison();
 
   $("activeDaysSub").textContent = hasAnyData ? `${activeDays} active days recorded` : "Consistent practice days";
   $("streak").textContent = hasAnyData ? `${streak} ${streak === 1 ? "day" : "days"}` : "—";
@@ -1139,124 +1137,6 @@ function renderCombinedDashboard() {
   }
 
   renderHeatmap(visible, unit);
-}
-
-function renderProgressComparison() {
-  const profiles = { leetcode: leetcodeData, codeforces: codeforcesData, codechef: codechefData, github: githubData };
-  const tabs = $("progressPlatforms");
-  const selected = tabs.querySelector('[aria-pressed="true"]')?.value;
-  const connected = profileSources.filter(source => profiles[source.platform]);
-  $("progressComparison").hidden = !connected.length;
-  tabs.replaceChildren();
-  $("progressMetrics").replaceChildren();
-  if (!connected.length) return;
-
-  function selectPlatform(platform) {
-    for (const button of tabs.children) {
-      const active = button.value === platform;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-pressed", String(active));
-      if (active) $("progressPlatform").textContent = button.textContent;
-    }
-    renderProgressMetrics(platform, profiles[platform]);
-  }
-
-  for (const { platform, name } of connected) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "filter-tab";
-    button.value = platform;
-    button.textContent = name;
-    button.addEventListener("click", () => selectPlatform(platform));
-    tabs.append(button);
-  }
-  tabs.hidden = connected.length === 1;
-  selectPlatform(profiles[selected] ? selected : connected[0].platform);
-}
-
-function recordedSolveDays(platform, profile) {
-  if (platform === "codeforces") return profile.solvedProblems?.map(problem => problem.day);
-  if (platform !== "leetcode" || profile.solvesAvailable === false || !profile.recentSubmissions) return null;
-
-  // Like campus scores, count each problem on its earliest recorded acceptance.
-  const firstAccepted = new Map();
-  for (const { titleSlug, timestamp } of profile.recentSubmissions) {
-    const seconds = Number(timestamp);
-    if (!titleSlug || !(seconds > 0 && seconds < 1e11)) continue;
-    const day = new Date(seconds * 1000).toISOString().slice(0, 10);
-    if (!firstAccepted.has(titleSlug) || day < firstAccepted.get(titleSlug)) firstAccepted.set(titleSlug, day);
-  }
-  return [...firstAccepted.values()];
-}
-
-function renderProgressMetrics(platform, profile) {
-  // Submission calendars and recorded solves use UTC date keys.
-  const now = Date.now();
-  const daysAgo = days => new Date(now - days * 86400000).toISOString().slice(0, 10);
-  const today = daysAgo(0);
-  const dates = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
-  const active = profile.activityAvailable === false || !profile.activity ? null
-    : Object.keys(profile.activity).filter(day => profile.activity[day] > 0);
-  const solves = recordedSolveDays(platform, profile);
-  // A full response may stop before the start of either period.
-  const activityCutoff = platform === "codeforces" && profile.submissionsFetched >= 1000
-    ? active?.sort()[0] : null;
-  const solveCutoff = platform === "leetcode" && profile.recentSubmissions?.length >= 20
-    ? solves?.sort()[0] : activityCutoff;
-  const contests = (profile.contests || [])
-    .filter(entry => Number.isFinite(Date.parse(entry.date)) && entry.date.slice(0, 10) <= today
-      && (entry.newRating ?? entry.rating) > 0)
-    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
-
-  function period(start, end) {
-    const within = day => day >= start && day <= end;
-    const latest = contests.find(entry => entry.date.slice(0, 10) <= end);
-    const next = contests.findLast(entry => entry.date.slice(0, 10) > end);
-    const rating = latest?.newRating ?? latest?.rating ?? next?.oldRating;
-    return {
-      range: [start, end].map(day => dates.format(new Date(day)).replaceAll(" ", "\u00a0")).join(" – "),
-      days: activityCutoff > end ? null : active?.filter(within).length,
-      solves: solveCutoff > end ? null : solves?.filter(within).length,
-      rating: rating > 0 ? Math.round(rating) : null
-    };
-  }
-
-  const previous = period(daysAgo(59), daysAgo(30));
-  const current = period(daysAgo(29), today);
-  $("progressPrevious").textContent = previous.range;
-  $("progressCurrent").textContent = current.range;
-  const rows = $("progressMetrics");
-  rows.replaceChildren();
-  const signed = new Intl.NumberFormat(undefined, { signDisplay: "exceptZero" });
-  for (const [key, label] of [["days", "Active days"], ["solves", "Recorded solves"], ["rating", "Contest rating"]]) {
-    const row = rows.insertRow();
-    const heading = document.createElement("th");
-    heading.scope = "row";
-    heading.textContent = label;
-    row.append(heading);
-    const before = previous[key];
-    const after = current[key];
-    row.insertCell().textContent = before?.toLocaleString() ?? "—";
-    row.insertCell().textContent = after?.toLocaleString() ?? "—";
-    const change = document.createElement("span");
-    change.textContent = "—";
-    if (before != null && after != null) {
-      const delta = after - before;
-      change.textContent = signed.format(delta);
-      if (delta) change.className = delta > 0 ? "delta-pos" : "delta-neg";
-    }
-    row.insertCell().append(change);
-  }
-  const coverage = {
-    leetcode: "Solves count unique problems in the latest 20 accepted submissions.",
-    codeforces: "Activity and unique solves use up to 1,000 recent submissions.",
-    codechef: "Active days count contest days. CodeChef only provides a lifetime solve total.",
-    github: active ? "Active days count days with contributions. GitHub has no solves or contest ratings."
-      : "GitHub’s contribution calendar is unavailable. Refresh profiles to retry."
-  };
-  const partial = solveCutoff > daysAgo(59) ? " History is partial." : "";
-  const ratingNote = platform === "github" ? "" : " Ratings are period-end values.";
-  $("progressCoverage").textContent = coverage[platform] + partial + ratingNote + " Dates use UTC. A dash means unavailable.";
 }
 
 function mergeActivity(...activityMaps) {
